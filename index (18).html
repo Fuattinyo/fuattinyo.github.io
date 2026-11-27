@@ -1,0 +1,3413 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>Kum Fırtınası: Vadi Arenası - Rekabetçi İmha</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body {
+      margin: 0; width: 100%; min-height: 100%; overflow-x: hidden; overflow-y: auto;
+      background: #070b12; color: #f8fafc;
+      font-family: 'Inter', "Segoe UI", Arial, sans-serif;
+    }
+    #game-stage {
+      position: relative; width: 100%; height: 100vh; min-height: 540px; overflow: hidden;
+      touch-action: none;
+    }
+    #game-stage canvas { touch-action: none; }
+    #site-info {
+      position: relative; z-index: 5;
+      max-width: 980px; margin: 0 auto; padding: 36px 20px 64px;
+      color: #cbd5e1; line-height: 1.65; font-size: 14px;
+    }
+    #site-info h2 {
+      color: #fde68a; font-size: 20px; font-weight: 800; margin: 28px 0 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 6px;
+    }
+    #site-info h2:first-child { margin-top: 0; }
+    #site-info p, #site-info li { color: #cbd5e1; }
+    #site-info ul { padding-left: 20px; margin: 8px 0 14px; }
+    .info-nav {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px;
+    }
+    .info-nav a {
+      padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 700;
+      color: #fde68a; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(251, 191, 36, 0.35);
+      text-decoration: none;
+    }
+    .info-nav a:hover { background: rgba(180, 83, 9, 0.35); }
+    .adsense-slot-box {
+      margin: 24px 0; padding: 14px; border-radius: 10px; text-align: center;
+      background: rgba(15, 23, 42, 0.72); border: 1px dashed rgba(148, 163, 184, 0.35);
+      font-size: 12px; color: #94a3b8;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    /* Başlangıç Menüsü */
+    #menu {
+      position: absolute; inset: 0; z-index: 50;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 11px;
+      padding: 18px;
+      background: radial-gradient(circle at 50% 20%, rgba(245, 158, 11, 0.24), rgba(7, 11, 18, 0.96) 66%), #070b12;
+    }
+    #menu h1 {
+      margin: 0; font-size: clamp(26px, 5vw, 42px); font-weight: 900;
+      letter-spacing: 2px; color: #fde68a; text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
+      text-align: center;
+    }
+    #menu p {
+      margin: 0; max-width: 580px; font-size: 13px; line-height: 1.48;
+      color: #cbd5e1; text-align: center;
+    }
+    .menu-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px;
+      width: min(400px, 92%);
+    }
+    #name {
+      flex: 1 1 180px; padding: 11px 14px; border-radius: 8px;
+      border: 1px solid #475569; background: rgba(15, 23, 42, 0.92);
+      color: #fff; font-size: 15px; outline: none;
+    }
+    #name:focus { border-color: #f59e0b; }
+    .team-pick { display: flex; gap: 6px; }
+    .t-choice {
+      padding: 10px 14px; border-radius: 8px; border: 1px solid #475569;
+      background: #0f172a; color: #cbd5e1; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .t-choice.ct.active { background: rgba(56, 168, 255, 0.24); border-color: #38a8ff; color: #7dd3fc; }
+    .t-choice.tr.active { background: rgba(255, 176, 32, 0.24); border-color: #ffb020; color: #fde68a; }
+
+    .map-picker-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px;
+      width: min(490px, 94%);
+    }
+    #gltf-file-btn {
+      padding: 8px 14px; border-radius: 8px; cursor: pointer;
+      border: 1px dashed rgba(251, 191, 36, 0.7);
+      background: rgba(15, 23, 42, 0.92); color: #fde68a;
+      font-size: 12px; font-weight: 800;
+    }
+    #gltf-file-btn:hover { background: rgba(180, 83, 9, 0.35); }
+    #gltf-label { font-size: 12px; color: #94a3b8; }
+
+    #play {
+      padding: 12px 36px; border: 0; border-radius: 8px; cursor: pointer;
+      background: linear-gradient(135deg, #f59e0b, #b45309); color: #1c1002;
+      font-size: 16px; font-weight: 900; letter-spacing: 0.7px;
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.3);
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+    #play:hover { filter: brightness(1.07); }
+    #play:active { transform: scale(0.97); }
+    #status { min-height: 18px; font-size: 12px; color: #fbbf24; text-align: center; }
+
+    /* Oyun HUD */
+    #hud { position: absolute; inset: 0; pointer-events: none; display: none; z-index: 10; text-shadow: 0 1px 3px #000; }
+    #cross {
+      position: absolute; left: 50%; top: 50%; width: 6px; height: 6px;
+      margin: -3px 0 0 -3px; border-radius: 50%;
+      background: #4ade80; box-shadow: 0 0 4px #000;
+    }
+    #hit {
+      position: absolute; left: 50%; top: 50%; width: 28px; height: 28px;
+      margin: -14px 0 0 -14px; opacity: 0; transition: opacity 0.15s ease;
+    }
+    #hit::before, #hit::after {
+      content: ""; position: absolute; left: 50%; top: 50%;
+      background: #ef4444; transform: translate(-50%, -50%);
+    }
+    #hit::before { width: 22px; height: 3px; }
+    #hit::after { width: 3px; height: 22px; }
+    #hit.on { opacity: 1; }
+
+    /* Dürbün Ağı */
+    #scope {
+      position: absolute; inset: 0; display: none;
+      background: radial-gradient(circle at 50% 50%, transparent 37vmin, rgba(0, 0, 0, 0.96) 37.5vmin);
+    }
+    #scope.on { display: block; }
+    #scope::before, #scope::after {
+      content: ""; position: absolute; left: 50%; top: 50%; background: rgba(0, 0, 0, 0.9);
+    }
+    #scope::before { width: 100%; height: 1px; transform: translate(-50%, -50%); }
+    #scope::after { width: 1px; height: 100%; transform: translate(-50%, -50%); }
+    #scope-tag {
+      position: absolute; left: 50%; top: calc(50% + 40vmin); transform: translateX(-50%);
+      padding: 3px 10px; border-radius: 6px; background: rgba(15, 23, 42, 0.88);
+      color: #fde68a; font-size: 12px; font-weight: 800;
+    }
+
+    /* Hasar & Sis Efekti */
+    #vig {
+      position: absolute; inset: 0; opacity: 0; transition: opacity 0.24s ease;
+      background: radial-gradient(circle, transparent 44%, rgba(220, 38, 38, 0.65));
+    }
+    #vig.on { opacity: 1; }
+    #smoke-screen {
+      position: absolute; inset: 0; opacity: 0; transition: opacity 0.25s ease;
+      background: radial-gradient(circle at 50% 50%, rgba(214, 221, 228, 0.78), rgba(148, 163, 184, 0.94));
+    }
+
+    /* Üst Skor ve Süre */
+    #top {
+      position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 8px;
+      padding: 4px 14px; border-radius: 0 0 10px 10px;
+      background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(148, 163, 184, 0.25);
+      font-weight: 800;
+    }
+    #top .sc { font-size: 26px; line-height: 1; }
+    #top .ct { color: #38a8ff; }
+    #top .t { color: #ffb020; }
+    #top small { font-size: 10px; opacity: 0.72; }
+    #clock { font-size: 19px; font-variant-numeric: tabular-nums; }
+    #clock.armed { color: #fb7185; }
+    #round-badge {
+      font-size: 11px; padding: 2px 7px; border-radius: 6px;
+      background: rgba(251, 191, 36, 0.16); border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fde68a; white-space: nowrap;
+    }
+    .ico { display: flex; gap: 3px; }
+    .ico i { width: 11px; height: 14px; border-radius: 3px; display: block; }
+
+    /* Radar & Çağrı Etiketi */
+    #radar-wrap {
+      position: absolute; left: 8px; top: 46px;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      pointer-events: auto;
+    }
+    #radar {
+      width: 168px; height: 168px; border-radius: 50%;
+      background: rgba(15, 35, 58, 0.82);
+      border: 2px solid rgba(253, 230, 138, 0.45);
+      cursor: pointer;
+    }
+    #radar.plan { border-radius: 10px; }
+    #zone-tag {
+      padding: 2px 9px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(253, 230, 138, 0.35);
+      color: #fde68a; font-size: 11px; font-weight: 800; letter-spacing: 0.4px;
+    }
+
+    /* Ekonomi & Satın Alma Butonu */
+    #money-row {
+      position: absolute; left: 10px; top: 242px;
+      display: flex; align-items: center; gap: 8px;
+      pointer-events: auto;
+    }
+    #money {
+      display: flex; align-items: baseline; gap: 6px;
+      font-size: 24px; font-weight: 900; color: #5fe03a; line-height: 1;
+    }
+    #plus { font-size: 17px; color: #fde68a; opacity: 0; transition: opacity 1s ease; }
+    #plus.on { opacity: 1; transition: none; }
+    #buy-hud-btn {
+      padding: 5px 10px; border-radius: 7px; cursor: pointer;
+      border: 1px solid rgba(251, 191, 36, 0.6);
+      background: rgba(15, 23, 42, 0.92); color: #fde68a;
+      font-size: 11px; font-weight: 800;
+    }
+    #buy-hud-btn:hover { background: rgba(180, 83, 9, 0.55); }
+
+    /* Bomba Kurma / Çözme İlerleme Çubuğu */
+    #c4-box {
+      position: absolute; left: 50%; top: 68%; transform: translateX(-50%);
+      display: none; flex-direction: column; align-items: center; gap: 6px;
+      padding: 10px 18px; border-radius: 10px;
+      background: rgba(15, 23, 42, 0.94); border: 1px solid rgba(251, 191, 36, 0.55);
+      min-width: 240px;
+    }
+    #c4-box.on { display: flex; }
+    #c4-label { font-size: 13px; font-weight: 900; letter-spacing: 0.5px; color: #fde68a; }
+    #c4-track { width: 100%; height: 10px; border-radius: 999px; background: #1e293b; overflow: hidden; }
+    #c4-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #f59e0b, #ef4444); transition: width 0.05s linear; }
+    #c4-fill.defuse { background: linear-gradient(90deg, #38bdf8, #22c55e); }
+
+    #c4-hint {
+      position: absolute; left: 50%; top: 56%; transform: translateX(-50%);
+      display: none; padding: 5px 12px; border-radius: 8px;
+      background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(253, 230, 138, 0.45);
+      font-size: 12px; font-weight: 800; color: #fde68a; white-space: nowrap;
+    }
+    #c4-hint.on { display: block; }
+
+    /* Duyuru Bandı, Mesajlar ve Kill Feed */
+    #band {
+      position: absolute; left: 0; right: 0; top: 26%; padding: 7px 12px;
+      text-align: center; font-size: clamp(13px, 2vw, 22px); font-weight: 700;
+      color: #fde68a; background: rgba(15, 23, 42, 0.75);
+      border-top: 1px solid rgba(253, 230, 138, 0.35);
+      border-bottom: 1px solid rgba(253, 230, 138, 0.35);
+      transition: opacity 1s ease;
+    }
+    #msg {
+      position: absolute; top: 62%; left: 50%; transform: translateX(-50%);
+      display: none; white-space: nowrap;
+      padding: 6px 14px; border-radius: 8px;
+      background: rgba(15, 23, 42, 0.88); color: #fca5a5;
+      font-size: 15px; font-weight: 900;
+    }
+    #spec-bar {
+      position: absolute; left: 50%; bottom: 78px; transform: translateX(-50%);
+      display: none; align-items: center; gap: 10px;
+      padding: 8px 16px; border-radius: 10px;
+      background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(56, 189, 248, 0.55);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.75);
+      font-size: 13px; font-weight: 800; color: #e2e8f0; white-space: nowrap;
+    }
+    #spec-bar.on { display: flex; }
+    #spec-tag {
+      padding: 2px 7px; border-radius: 5px;
+      background: rgba(56, 189, 248, 0.2); color: #7dd3fc; font-size: 11px; font-weight: 900;
+    }
+    #spec-target { color: #fde68a; font-weight: 900; }
+    #spec-hint { font-size: 11px; color: #94a3b8; font-weight: 700; }
+    #round-banner {
+      position: absolute; left: 50%; top: 18%; transform: translateX(-50%);
+      display: none; flex-direction: column; align-items: center; gap: 4px;
+      padding: 10px 22px; border-radius: 12px;
+      background: rgba(15, 23, 42, 0.94); border: 1px solid rgba(251, 191, 36, 0.65);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75);
+      text-align: center; white-space: nowrap;
+    }
+    #round-banner.on { display: flex; }
+    #round-banner-title { font-size: 18px; font-weight: 900; color: #fde68a; letter-spacing: 0.6px; }
+    #round-banner-sub { font-size: 12px; font-weight: 700; color: #cbd5e1; }
+
+    /* Maç Sonu / Yeniden Başlatma Kartı */
+    #match-end {
+      position: absolute; inset: 0; z-index: 45; display: none;
+      align-items: center; justify-content: center; padding: 16px;
+      background: rgba(2, 6, 14, 0.84); backdrop-filter: blur(5px);
+      pointer-events: auto;
+    }
+    #match-end.on { display: flex; }
+    .end-card {
+      width: min(460px, 94vw); padding: 22px; border-radius: 14px;
+      background: rgba(15, 23, 42, 0.98); border: 1px solid rgba(251, 191, 36, 0.6);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9); text-align: center;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .end-title { font-size: 24px; font-weight: 900; color: #fde68a; }
+    .end-score { font-size: 28px; font-weight: 900; display: flex; justify-content: center; gap: 16px; }
+    .end-sub { font-size: 13px; color: #cbd5e1; }
+    #restart-match-btn {
+      padding: 11px 24px; border: 0; border-radius: 8px; cursor: pointer;
+      background: linear-gradient(135deg, #f59e0b, #b45309); color: #1c1002;
+      font-size: 14px; font-weight: 900;
+    }
+
+    #joinlog {
+      position: absolute; left: 8px; bottom: 146px;
+      display: flex; flex-direction: column; gap: 3px;
+      font-size: 12px; font-weight: 600;
+    }
+    #feed {
+      position: absolute; top: 46px; right: 12px;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
+      font-size: 12px;
+    }
+    #feed div {
+      padding: 4px 9px; border-radius: 6px;
+      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.24);
+      animation: fadein 0.2s ease;
+    }
+    @keyframes fadein {
+      from { opacity: 0; transform: translateX(10px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Alt Can, Zırh, Slotlar ve Mermi */
+    #bl {
+      position: absolute; left: 8px; bottom: 8px;
+      display: flex; align-items: center; gap: 12px;
+      padding: 8px 12px; border-radius: 10px;
+      background: rgba(15, 23, 42, 0.8);
+      font-size: 24px; font-weight: 800; color: #5fe03a; line-height: 1;
+    }
+    #bl .bar {
+      width: 82px; height: 5px; border-radius: 4px; overflow: hidden;
+      display: inline-block; vertical-align: middle; margin-left: 6px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+    #bl .bar b { display: block; height: 100%; border-radius: 4px; }
+
+    #ammo {
+      position: absolute; bottom: 8px; right: 12px;
+      padding: 8px 12px; border-radius: 10px;
+      background: rgba(15, 23, 42, 0.8);
+      font-size: 32px; font-weight: 900; line-height: 1;
+    }
+    #ammo small { font-size: 19px; color: #cbd5e1; }
+    #ammo.low { color: #f87171; }
+
+    #wl {
+      position: absolute; right: 12px; bottom: 74px;
+      display: flex; flex-direction: column; gap: 4px;
+      padding: 7px 10px; border-radius: 8px;
+      background: rgba(15, 23, 42, 0.82);
+      text-align: right; font-size: 12px; font-weight: 800;
+    }
+    #wl div { opacity: 0.45; cursor: pointer; pointer-events: auto; transition: opacity 0.14s ease; }
+    #wl div.on { opacity: 1; color: #fde68a; }
+
+    /* Satın Alma Ekranı (B) */
+    #buy-menu {
+      position: absolute; inset: 0; z-index: 40; display: none;
+      align-items: center; justify-content: center; padding: 16px;
+      background: rgba(2, 6, 14, 0.8); backdrop-filter: blur(4px);
+      pointer-events: auto;
+    }
+    #buy-menu.open { display: flex; }
+    .buy-card {
+      width: min(780px, 96vw); max-height: 88vh; overflow-y: auto;
+      border-radius: 12px; padding: 16px;
+      background: rgba(15, 23, 42, 0.97);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+      text-shadow: none;
+    }
+    .buy-top {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding-bottom: 10px; border-bottom: 1px solid #334155;
+    }
+    .buy-title { font-size: 18px; font-weight: 900; color: #fde68a; }
+    .buy-wallet { font-size: 16px; font-weight: 900; color: #5fe03a; }
+    .buy-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+    .btab {
+      padding: 6px 12px; border-radius: 7px; border: 1px solid #334155;
+      background: #1e293b; color: #e2e8f0; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .btab.active { background: #b45309; border-color: #fbbf24; color: #fff; }
+    .buy-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 10px;
+    }
+    .bitem {
+      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+      padding: 10px; border-radius: 9px;
+      background: rgba(30, 41, 59, 0.75); border: 1px solid #334155;
+    }
+    .bitem-name { font-size: 14px; font-weight: 900; color: #f8fafc; }
+    .bitem-stat { font-size: 11px; color: #94a3b8; line-height: 1.35; }
+    .bitem-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .bprice { font-size: 13px; font-weight: 900; color: #5fe03a; }
+    .bbuy {
+      padding: 5px 10px; border-radius: 6px; border: 0; cursor: pointer;
+      background: #f59e0b; color: #1c1002; font-size: 12px; font-weight: 900;
+    }
+    .bbuy:disabled { opacity: 0.45; cursor: not-allowed; }
+    .buy-close {
+      padding: 6px 14px; border-radius: 7px; border: 1px solid #64748b;
+      background: #0f172a; color: #f8fafc; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+
+    /* Skor Tablosu */
+    #board {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      display: none; pointer-events: auto;
+      width: min(440px, 92%); padding: 14px; border-radius: 10px;
+      background: rgba(15, 23, 42, 0.95); border: 1px solid #475569;
+    }
+    #board table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    #board td, #board th { padding: 6px 5px; text-align: left; }
+    #board th { color: #fbbf24; border-bottom: 1px solid #334155; }
+    #board td:not(:first-child), #board th:not(:first-child) { text-align: center; }
+
+    /* Dokunmatik Butonlar */
+    #touch { position: absolute; inset: 0; display: none; pointer-events: none; }
+    .tbtn {
+      position: absolute; pointer-events: auto; border-radius: 50%;
+      border: 2px solid rgba(251, 191, 36, 0.72);
+      background: rgba(15, 23, 42, 0.88); color: #fff;
+      font-weight: 900; font-size: 12px; width: 62px; height: 62px;
+    }
+    #t-fire { right: 18px; bottom: 112px; width: 84px; height: 84px; background: rgba(185, 28, 28, 0.9); font-size: 14px; }
+    #t-scope { right: 116px; bottom: 26px; width: 58px; height: 58px; }
+    #t-reload { right: 18px; bottom: 208px; width: 58px; height: 58px; }
+    #t-jump { right: 136px; bottom: 144px; width: 58px; height: 58px; }
+    #t-swap { right: 136px; bottom: 208px; width: 58px; height: 58px; }
+  </style>
+  <!-- Google AdSense & H5 Oyun Reklamları (Onay sonrası ca-pub-XXXXXXXXXXXX ile güncelleyin) -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3832185176285039" crossorigin="anonymous"></script>
+  <script>
+    window.adsbygoogle = window.adsbygoogle || [];
+    window.adBreak = window.adBreak || function(o) {
+      if (o && typeof o.afterAd === 'function') setTimeout(o.afterAd, 0);
+    };
+    window.adConfig = window.adConfig || function(o) {
+      window.__h5AdConfig = o;
+    };
+    window.adConfig({
+      preloadAdBreaks: 'on',
+      sound: 'on',
+      onReady: function() {
+        window.__h5AdsReady = true;
+      }
+    });
+    function triggerAdSenseBreak(breakType, nameLabel, onDone) {
+      const finish = () => { if (typeof onDone === 'function') onDone(); };
+      if (!window.__h5AdsReady || typeof window.adBreak !== 'function') {
+        finish();
+        return;
+      }
+      try {
+        window.adBreak({
+          type: breakType || 'next',
+          name: nameLabel || 'round_break',
+          beforeAd: () => {
+            fireHeld = false;
+            try { if (AC && AC.state === 'running') AC.suspend(); } catch (_) {}
+          },
+          afterAd: () => {
+            try { if (AC && AC.state === 'suspended') AC.resume(); } catch (_) {}
+            finish();
+          },
+          adBreakDone: () => {
+            finish();
+          }
+        });
+      } catch (_) {
+        finish();
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="game-stage">
+  <!-- Başlangıç Menüsü -->
+  <div id="menu">
+    <h1>KUM FIRTINASI · VADİ ARENASI</h1>
+    <p>Rekabetçi tur sistemi: Ölen oyuncu/bot o tur yeniden doğmaz! TR botları A veya B bölgesine bomba kurar, CT botları kurulu bombayı çözmeye çalışır. Tur bitince herkes yeniden doğar ve 9 tur kazanan maçı alır.</p>
+    <div class="menu-row">
+      <input id="name" maxlength="14" placeholder="Adın" autocomplete="off">
+      <div class="team-pick">
+        <button type="button" id="pick-ct" class="t-choice ct active">CT</button>
+        <button type="button" id="pick-tr" class="t-choice tr">TR</button>
+      </div>
+    </div>
+    <div class="map-picker-row">
+      <button type="button" id="gltf-file-btn">.GLB / .GLTF HARİTA SEÇ</button>
+      <input id="gltf-input" type="file" accept=".glb,.gltf" style="display:none">
+      <span id="gltf-label">Varsayılan Vadi Arenası Haritası Aktif</span>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#fde68a;cursor:pointer">
+      <input id="all-unlocked" type="checkbox" checked style="width:16px;height:16px;accent-color:#f59e0b">
+      Maç Başı Tüm Silahlar Açık (B ile Satın Alma Ekranı da aktif)
+    </label>
+    <button id="play" type="button">REKABETÇİ BAŞLA</button>
+    <div id="status"></div>
+    <p style="font-size:12px;color:#94a3b8">WASD hareket · Shift yavaş yürü · E basılı tut: Bomba kur (TR) / çöz (CT) · Sol tık ateş · Sağ tık dürbün · B satın al · M radar</p>
+  </div>
+
+  <!-- Oyun HUD -->
+  <div id="hud">
+    <div id="top">
+      <div class="ico" id="ico0"></div><small>CT</small><span class="sc ct" id="s0">0</span>
+      <span id="clock">2:00</span>
+      <span id="round-badge">TUR 1 · İLK 9</span>
+      <span class="sc t" id="s1">0</span><small>TR</small><div class="ico" id="ico1"></div>
+    </div>
+    <div id="radar-wrap">
+      <canvas id="radar" width="168" height="168" title="Radar / Tam Harita (M veya tıkla)"></canvas>
+      <div id="zone-tag">ÇUKUR</div>
+    </div>
+    <div id="money-row">
+      <div id="money">$ <span id="mn">16000</span><div id="plus">+$300</div></div>
+      <button id="buy-hud-btn" type="button">SATIN AL [B]</button>
+    </div>
+    <div id="cross"></div>
+    <div id="hit"></div>
+    <div id="scope"><div id="scope-tag">DÜRBÜN 25x</div></div>
+    <div id="vig"></div>
+    <div id="smoke-screen"></div>
+    <div id="band">Rekabetçi Bomba Modu Aktif! Ölen doğmaz · TR bomba kurar, CT çözer · Tur bitince her şey sıfırlanır.</div>
+    <div id="round-banner">
+      <div id="round-banner-title">TUR SONU</div>
+      <div id="round-banner-sub">Yeni tur başlıyor...</div>
+    </div>
+    <div id="joinlog"></div>
+    <div id="feed"></div>
+    <div id="msg"></div>
+    <div id="spec-bar">
+      <span id="spec-tag">İZLEME MODU</span>
+      <span>İzlenen: <span id="spec-target">-</span></span>
+      <span id="spec-hint">[A/D veya Sol/Sağ Tık] Değiştir</span>
+    </div>
+    <div id="c4-hint">[E] BASILI TUT: BOMBA KUR</div>
+    <div id="c4-box">
+      <div id="c4-label">C4 KURULUYOR...</div>
+      <div id="c4-track"><div id="c4-fill"></div></div>
+    </div>
+    <div id="wl"></div>
+    <div id="bl">
+      <div>✚ <span id="hp">100</span><span class="bar"><b id="hpb" style="width:100%;background:#5fe03a"></b></span></div>
+      <div>⛨ <span id="ar">100</span><span class="bar"><b id="arb" style="width:100%;background:#4aa3ff"></b></span></div>
+    </div>
+    <div id="ammo"><span id="am">10</span> <small>/ <span id="rs">30</span></small></div>
+
+    <!-- Satın Alma Ekranı -->
+    <div id="buy-menu">
+      <div class="buy-card">
+        <div class="buy-top">
+          <div>
+            <div class="buy-title">CEPHANELİK & EKİPMAN [B]</div>
+            <div style="font-size:12px;color:#94a3b8">1: Ana Silah · 2: Tabanca · 3: Bıçak · 4: HE &amp; Sis Bombası · Zırh</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="buy-wallet">$<span id="buy-mn">16000</span></div>
+            <button id="buy-close" class="buy-close" type="button">KAPAT [ESC / B]</button>
+          </div>
+        </div>
+        <div class="buy-tabs" id="buy-tabs"></div>
+        <div class="buy-grid" id="buy-grid"></div>
+      </div>
+    </div>
+
+    <!-- Maç Sonu Ekranı -->
+    <div id="match-end">
+      <div class="end-card">
+        <div class="end-title" id="end-title">MAÇ SONA ERDİ</div>
+        <div class="end-score">
+          <span style="color:#38a8ff">CT <span id="end-ct">9</span></span>
+          <span style="color:#64748b">-</span>
+          <span style="color:#ffb020">TR <span id="end-tr">0</span></span>
+        </div>
+        <div class="end-sub" id="end-sub">Yeni rekabetçi maç otomatik başlatılıyor...</div>
+        <button type="button" id="restart-match-btn">HEMEN YENİ MAÇ BAŞLAT</button>
+      </div>
+    </div>
+
+    <div id="board">
+      <table>
+        <thead><tr><th>Oyuncu</th><th>Takım</th><th>K</th><th>Ö</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div id="touch">
+      <button type="button" class="tbtn" id="t-fire">ATEŞ</button>
+      <button type="button" class="tbtn" id="t-scope">DÜRBÜN</button>
+      <button type="button" class="tbtn" id="t-reload">ŞARJ</button>
+      <button type="button" class="tbtn" id="t-jump">ZIPLA</button>
+      <button type="button" class="tbtn" id="t-swap">SİLAH</button>
+    </div>
+  </div>
+  </div>
+
+  <section id="site-info" aria-label="Oyun Rehberi ve Bilgilendirme">
+    <nav class="info-nav">
+      <a href="#nasil-oynanir">Nasıl Oynanır?</a>
+      <a href="#kontroller">Kontroller</a>
+      <a href="#gizlilik">Gizlilik Politikası</a>
+      <a href="#kullanim-kosullari">Kullanım Koşulları</a>
+      <a href="#iletisim">İletişim</a>
+    </nav>
+
+    <div class="adsense-slot-box">
+      Reklam Alanı (Google AdSense onayından sonra reklam birimleri burada veya tur/maç geçişlerinde gösterilir)
+    </div>
+
+    <h2 id="nasil-oynanir">Nasıl Oynanır?</h2>
+    <p><strong>Kum Fırtınası: Vadi Arenası</strong>, tarayıcı üzerinde çalışan 3 boyutlu rekabetçi takım oyunudur. Oyuncular <strong>CT</strong> veya <strong>TR</strong> tarafını seçerek 9 tur üzerinden oynanan maçlarda mücadele eder.</p>
+    <ul>
+      <li><strong>Tur ve Eleme Sistemi:</strong> Her turda elenen oyuncu veya bot o tur yeniden doğmaz; tur bittiğinde tüm oyuncular yeniden doğar ve ekonomi/mühimmat yenilenir.</li>
+      <li><strong>Bomba Görevi:</strong> TR tarafı A veya B bölgesine girip <strong>E</strong> tuşuna basılı tutarak C4 kurar; CT tarafı kurulu bombayı süresi dolmadan çözmeye veya rakipleri elemeye çalışır.</li>
+      <li><strong>Ekonomi ve Cephanelik:</strong> Tur kazançları ve skorlarla <strong>B</strong> tuşu üzerinden silah, tabanca, el bombası, sis bombası ve zırh satın alabilirsiniz.</li>
+    </ul>
+
+    <h2 id="kontroller">Kontroller</h2>
+    <ul>
+      <li><strong>W, A, S, D:</strong> Hareket · <strong>Shift:</strong> Sessiz yürüme · <strong>Space:</strong> Zıplama</li>
+      <li><strong>Sol Tık:</strong> Ateş etme (veya bomba/bıçak kullanımı) · <strong>Sağ Tık:</strong> Dürbün yakınlaştırma kademesi</li>
+      <li><strong>R:</strong> Şarjör değiştirme · <strong>1 / 2 / 3 / 4 veya Fare Tekerleği:</strong> Silah ve ekipman slotları</li>
+      <li><strong>E:</strong> Bomba kurma / çözme · <strong>B:</strong> Cephanelik menüsü · <strong>M:</strong> Radar görünümü · <strong>Tab:</strong> Skor tablosu</li>
+    </ul>
+
+    <h2 id="gizlilik">Gizlilik Politikası</h2>
+    <p>Bu web uygulaması, kullanıcı deneyimini sunmak ve tarayıcı içi oyun durumunu yönetmek amacıyla çalışır. Oyuncu adı ve takım tercihi yalnızca oturum içi simülasyon amacıyla işlenir; harici sunuculara kişisel kimlik verisi gönderilmez.</p>
+    <p>Reklam altyapısı aktif edildiğinde üçüncü taraf reklam sağlayıcıları (Google dahil), ilgi alanına dayalı veya bağlamsal reklam sunmak amacıyla çerezler (cookies) veya tarayıcı depolama teknolojileri kullanabilir. Kullanıcılar tarayıcı ayarlarından çerez tercihlerini yönetebilir.</p>
+
+    <h2 id="kullanim-kosullari">Kullanım Koşulları</h2>
+    <p>Oyun ücretsiz olarak web tarayıcısı üzerinden sunulmaktadır. Hizmetin kesintisiz veya hatasız çalışacağına dair garanti verilmez; tarayıcı uyumluluğu ve cihaz performansına göre görsel kalite değişiklik gösterebilir.</p>
+
+    <h2 id="iletisim">İletişim</h2>
+    <p>Geri bildirim, hata bildirimi, telif/politika talepleri veya iş birliği sorularınız için GitHub deposundaki proje sayfası üzerinden veya site sahibinin iletişim kanalı üzerinden ulaşabilirsiniz.</p>
+    <p style="font-size:12px;color:#64748b;margin-top:20px">© 2026 Kum Fırtınası: Vadi Arenası · Tüm hakları saklıdır.</p>
+  </section>
+
+  <script>
+    // ================= GÜVENLİ DOM & YARDIMCI YARDIMCILAR =================
+    const $ = id => document.getElementById(id);
+    const setText = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+    const setHtml = (id, v) => { const el = $(id); if (el) el.innerHTML = v; };
+    const setStyle = (id, prop, val) => { const el = $(id); if (el) el.style[prop] = val; };
+    const toggleCls = (id, cls, force) => { const el = $(id); if (el) el.classList.toggle(cls, force); };
+
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
+    const lerpAngle = (a, b, t) => {
+      let diff = ((b - a + Math.PI) % (Math.PI * 2)) - Math.PI;
+      if (diff < -Math.PI) diff += Math.PI * 2;
+      return a + diff * clamp(t, 0, 1);
+    };
+
+    // ================= SABİTLER & REKABETÇİ KURALLAR =================
+    const EYE = 1.62;
+    const RADIUS = 0.42;
+    const STEP_UP_MAX = 0.62;
+    const GRAV = 25;
+    const JUMP = 8.4;
+    const WALK = 6.4;
+    const FOVS = [60, 25, 9];
+    const SENS = [0.0022, 0.00095, 0.00045];
+
+    const PLANT_DURATION = 3.2;
+    const DEFUSE_DURATION = 4.5;
+    const BOMB_FUSE_TIME = 35;
+    const ROUND_DURATION = 120;
+    const WIN_ROUNDS = 9;
+    const ROUND_RESET_DELAY = 3.4;
+
+    const MAP_HALF = 58;
+    const SPAWN_GRACE_SEC = 3.5;
+    const BOMB_SITES = [
+      { id: 'A', name: 'A BÖLGESİ', x: 34, z: -36, r: 10.5 },
+      { id: 'B', name: 'B BÖLGESİ', x: -36, z: -34, r: 10.5 }
+    ];
+
+    const WEAPONS = {
+      awp: { key: 'awp', slot: 1, cat: 'primary', name: 'Kızıl Kartal SR', price: 4750, mag: 10, reserve: 30, cd: 980, reloadTime: 2.0, recoil: 0.032, kick: 0.16, spread: 0.0015, hipSpread: 0.032, auto: false, canScope: true, maxZoom: 2, dmgHead: 220, dmgBody: 115, stat: '3 kademeli dürbün · Tek atışta yüksek hasar' },
+      ak47: { key: 'ak47', slot: 1, cat: 'primary', name: 'Çöl Kurdu AR', price: 2700, mag: 30, reserve: 90, cd: 105, reloadTime: 2.1, recoil: 0.0115, kick: 0.072, spread: 0.016, hipSpread: 0.022, auto: true, canScope: false, maxZoom: 0, dmgHead: 120, dmgBody: 37, stat: 'Tam otomatik taarruz tüfeği · 30/90 şarjör' },
+      m4a4: { key: 'm4a4', slot: 1, cat: 'primary', name: 'Fırtına Karabin', price: 3100, mag: 30, reserve: 90, cd: 95, reloadTime: 2.0, recoil: 0.009, kick: 0.058, spread: 0.012, hipSpread: 0.017, auto: true, canScope: false, maxZoom: 0, dmgHead: 95, dmgBody: 33, stat: 'Tam otomatik CT tüfeği · 30/90 şarjör · Dengeli' },
+      ssg08: { key: 'ssg08', slot: 1, cat: 'primary', name: 'Avcı Keskin', price: 1700, mag: 10, reserve: 90, cd: 760, reloadTime: 1.7, recoil: 0.017, kick: 0.1, spread: 0.001, hipSpread: 0.02, auto: false, canScope: true, maxZoom: 2, dmgHead: 170, dmgBody: 88, stat: '2 kademeli dürbün · Hızlı kurma ve hareket' },
+
+      deagle: { key: 'deagle', slot: 2, cat: 'pistols', name: 'Ağır Magnum', price: 700, mag: 7, reserve: 35, cd: 265, reloadTime: 1.6, recoil: 0.024, kick: 0.115, spread: 0.008, hipSpread: 0.013, auto: false, canScope: false, maxZoom: 0, dmgHead: 150, dmgBody: 58, stat: 'Ağır kalibre tabanca · 7/35 şarjör · Sert vuruş' },
+      glock18: { key: 'glock18', slot: 2, cat: 'pistols', name: 'Hafif Tabanca 9', price: 200, mag: 20, reserve: 120, cd: 130, reloadTime: 1.5, recoil: 0.007, kick: 0.04, spread: 0.014, hipSpread: 0.016, auto: false, canScope: false, maxZoom: 0, dmgHead: 68, dmgBody: 25, stat: '20/120 şarjör · Hızlı atışlı tabanca' },
+      usps: { key: 'usps', slot: 2, cat: 'pistols', name: 'Susturuculu Taktik', price: 200, mag: 12, reserve: 48, cd: 138, reloadTime: 1.5, recoil: 0.0065, kick: 0.038, spread: 0.008, hipSpread: 0.01, auto: false, canScope: false, maxZoom: 0, dmgHead: 80, dmgBody: 29, stat: 'Susturuculu hassas tabanca · 12/48 şarjör' },
+
+      knife: { key: 'knife', slot: 3, cat: 'melee', name: 'Bıçak', price: 0, mag: 0, reserve: 0, cd: 380, reloadTime: 0, recoil: 0, kick: 0.1, spread: 0, hipSpread: 0, auto: false, canScope: false, maxZoom: 0, dmgHead: 120, dmgBody: 68, stat: 'Yakın mesafe bıçak · Hızlı koşu hızı' },
+
+      hegrenade: { key: 'hegrenade', slot: 4, cat: 'grenades', name: 'El Bombası (HE)', price: 300, mag: 0, reserve: 0, cd: 650, reloadTime: 0, recoil: 0, kick: 0.06, spread: 0, hipSpread: 0, auto: false, canScope: false, maxZoom: 0, dmgHead: 0, dmgBody: 0, stat: 'Sol tık veya [G] ile at · Patlayıcı alan hasarı' },
+      smokegrenade: { key: 'smokegrenade', slot: 4, cat: 'grenades', name: 'Sis Bombası', price: 300, mag: 0, reserve: 0, cd: 650, reloadTime: 0, recoil: 0, kick: 0.06, spread: 0, hipSpread: 0, auto: false, canScope: false, maxZoom: 0, dmgHead: 0, dmgBody: 0, stat: 'Görüş hattını kesen yoğun sis bulutu oluşturur' }
+    };
+
+    const ARMOR_ITEMS = {
+      kevlar: { key: 'kevlar', name: 'Kevlar Zırh', price: 650, stat: 'Vücut hasarını azaltır (+100 Zırh)' },
+      helmet: { key: 'helmet', name: 'Kevlar + Kask', price: 1000, stat: 'Zırh + kafa koruması (+100 Zırh)' }
+    };
+
+    const TEAM = [
+      { n: 'CT', c: '#38a8ff', body: 0x223f7a, helm: 0x162647, vest: 0x121d36 },
+      { n: 'TR', c: '#ffb020', body: 0x5c4b2b, helm: 0x2d2415, vest: 0x3b2814 }
+    ];
+
+    const ZONES = [
+      { name: 'ÇUKUR', x: -12, z: 14, r: 15 },
+      { name: 'A BÖLGESİ', x: 34, z: -36, r: 15 },
+      { name: 'B BÖLGESİ', x: -36, z: -34, r: 15 },
+      { name: 'MERKEZ KORİDOR', x: 4, z: -14, r: 18 },
+      { name: 'T DOĞUŞ', x: 38, z: 44, r: 15 },
+      { name: 'CT DOĞUŞ', x: -38, z: -46, r: 15 }
+    ];
+
+    const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+
+    // ================= DURUM DEĞİŞKENLERİ =================
+    let scene = null, camera = null, renderer = null, sky = null;
+    let gunGroup = null, muzzle = null;
+    const weaponViewmodels = {};
+    let mapGroup = null, colliders = [];
+    let c4Mesh = null;
+
+    let bombState = {
+      planted: false,
+      site: null,
+      x: 0,
+      y: 0,
+      z: 0,
+      fuseLeft: BOMB_FUSE_TIME,
+      planterId: null,
+      planterName: '',
+      defuseElapsed: 0
+    };
+    let actionProgress = { active: false, mode: null, elapsed: 0, duration: PLANT_DURATION, site: null };
+    let roundTimer = ROUND_DURATION;
+    let roundNumber = 1;
+    let spawnGraceLeft = SPAWN_GRACE_SEC;
+    let roundEnded = false;
+    let roundResetCountdown = 0;
+    let matchEnded = false;
+    let matchRestartCountdown = 0;
+    let ctRounds = 0, trRounds = 0;
+
+    let gltfUrl = null;
+    let gltfScale = 1;
+    let gltfYOffset = 0;
+    let AC = null;
+    let ws = null, myId = null;
+
+    let chosenTeam = 0; // 0 = CT, 1 = TR
+    let allUnlockedAtStart = true;
+    let ownedWeapons = new Set(Object.keys(WEAPONS));
+    let loadout = { 1: 'awp', 2: 'deagle', 3: 'knife', 4: 'hegrenade' };
+    let activeWeapon = 'awp';
+    let heCount = 2;
+    let smokeCount = 2;
+
+    let scoped = 0;
+    let fovNow = 60;
+    let recoilKick = 0;
+    let buyMenuOpen = false;
+    let buyTab = 'primary';
+    let radarPlanMode = false;
+    let joined = false, joinT = 0;
+    let specTargetId = null;
+    let specYawOffset = 0;
+    let specPitchOffset = -0.16;
+    let loopStarted = false;
+    let lastFrameTime = performance.now();
+
+    const ammoState = {};
+    for (const k of Object.keys(WEAPONS)) {
+      if (WEAPONS[k].mag > 0) {
+        ammoState[k] = { ammo: WEAPONS[k].mag, reserve: WEAPONS[k].reserve };
+      }
+    }
+
+    const me = {
+      x: -8, y: 0, z: 10, vy: 0, yaw: 0.72, pitch: 0.14,
+      hp: 100, armor: 100, team: 0, alive: false,
+      money: 16000, reloadTimer: 0, lastShot: 0,
+      onGround: false, sendT: 0
+    };
+
+    const remotes = new Map();
+    const activeGrenades = [];
+    const activeSmokes = [];
+    const shotAt = {};
+    const keys = {};
+    let players = [];
+    let mv = null, lk = null, dragLook = null;
+    let jumpHeld = false, fireHeld = false;
+
+    // ================= DUST II MİMARİSİ & HARİTA =================
+    const DUST2_MAP = {
+      boxes: [
+        // Dış sınır duvarları (116x116 geniş arena)
+        [0, 4.0, -58, 116, 8, 1.6],
+        [0, 4.0, 58, 116, 8, 1.6],
+        [-58, 4.0, 0, 1.6, 8, 116],
+        [58, 4.0, 0, 1.6, 8, 116],
+
+        // Doğuş koruma perdeleri (ilk saniyelerde doğrudan görüş hattını keser)
+
+        // Çukur & orta hat siperleri
+        [-14, 1.8, 10, 7.2, 3.6, 7.2],
+        [-18, 1.8, 24, 18, 3.6, 1.6],
+        [-28, 1.8, 10, 1.6, 3.6, 28],
+
+        // A Bölgesi: 2 açık geniş giriş
+        [22, 2.4, -22, 12, 4.8, 1.8],
+        [40, 2.4, -26, 1.8, 4.8, 8],
+        [30, 2.4, -46, 14, 4.8, 1.8],
+        [18, 2.4, -40, 1.8, 4.8, 8],
+        [31, 1.2, -34, 3.4, 2.4, 3.4],
+
+        // B Bölgesi: 2 açık geniş giriş
+        [-40, 2.4, -20, 12, 4.8, 1.8],
+        [-48, 2.4, -36, 1.8, 4.8, 12],
+        [-38, 2.4, -47, 14, 4.8, 1.8],
+        [-25, 2.4, -40, 1.8, 4.8, 9],
+        [-38, 1.1, -31, 3.4, 2.2, 3.4],
+
+        // Orta koridor duvar ve kasalar
+        [-6, 2.4, -16, 1.8, 4.8, 26],
+        [12, 2.4, -8, 1.8, 4.8, 24],
+        [3, 0.4, -2, 4.8, 0.8, 2.8],
+        [8, 0.4, -24, 4.4, 0.8, 2.8],
+        [-16, 0.4, -14, 4.2, 0.8, 2.8]
+      ],
+      // En uzak köşeler: CT kuzey-batı (-38, -46), TR güney-doğu (+38, +44)
+      spawns: [
+        [[-38, 0, -46], [-34, 0, -46], [-42, 0, -46], [-36, 0, -42], [-40, 0, -42]],
+        [[38, 0, 44], [34, 0, 44], [42, 0, 44], [36, 0, 40], [40, 0, 40]]
+      ]
+    };
+
+    // ================= SES SENTEZLEYİCİ (WEB AUDIO) =================
+    function ensureAudio() {
+      if (AC) {
+        if (AC.state === 'suspended' && AC.resume) AC.resume().catch(() => {});
+        return;
+      }
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) AC = new Ctx();
+      } catch (_) {}
+    }
+
+    function sfxShot(vol = 0.7, fastRifle = false) {
+      if (!AC || vol < 0.02) return;
+      try {
+        const dur = fastRifle ? 0.16 : 0.65;
+        const len = Math.max(1, Math.floor(AC.sampleRate * dur));
+        const buf = AC.createBuffer(1, len, AC.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, fastRifle ? 2.4 : 3.1);
+        }
+        const src = AC.createBufferSource();
+        src.buffer = buf;
+        const filter = AC.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = fastRifle ? 1650 : 980;
+        const gain = AC.createGain();
+        gain.gain.value = clamp(vol, 0, 1);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(AC.destination);
+        src.start();
+      } catch (_) {}
+    }
+
+    function sfxKnife() {
+      if (!AC) return;
+      try {
+        const osc = AC.createOscillator();
+        const gain = AC.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, AC.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(160, AC.currentTime + 0.09);
+        gain.gain.setValueAtTime(0.22, AC.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + 0.09);
+        osc.connect(gain);
+        gain.connect(AC.destination);
+        srcStartStop(osc, 0.09);
+      } catch (_) {}
+    }
+
+    function srcStartStop(osc, dur) {
+      osc.start();
+      osc.stop(AC.currentTime + dur);
+    }
+
+    function sfxHit(head = false) {
+      if (!AC) return;
+      try {
+        const osc = AC.createOscillator();
+        const gain = AC.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(head ? 1320 : 840, AC.currentTime);
+        gain.gain.setValueAtTime(0.18, AC.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + 0.07);
+        osc.connect(gain);
+        gain.connect(AC.destination);
+        srcStartStop(osc, 0.07);
+      } catch (_) {}
+    }
+
+    function sfxBeep(freq = 1040) {
+      if (!AC) return;
+      try {
+        const osc = AC.createOscillator();
+        const gain = AC.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(freq, AC.currentTime);
+        gain.gain.setValueAtTime(0.08, AC.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + 0.08);
+        osc.connect(gain);
+        gain.connect(AC.destination);
+        srcStartStop(osc, 0.08);
+      } catch (_) {}
+    }
+
+    // ================= PROSEDÜREL ÇÖL DOKULARI =================
+    function mkTex(w, h, draw) {
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      draw(c.getContext('2d'), w, h);
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.magFilter = THREE.NearestFilter;
+      return t;
+    }
+
+    function speckle(x, w, h, count, cols) {
+      for (let i = 0; i < count; i++) {
+        x.fillStyle = cols[i % cols.length];
+        x.fillRect(rnd(0, w), rnd(0, h), 2, 2);
+      }
+    }
+
+    const TX = {};
+    function makeTextures() {
+      TX.brick = mkTex(128, 128, (x, w, h) => {
+        x.fillStyle = '#7c4b27'; x.fillRect(0, 0, w, h);
+        for (let r = 0; r < 8; r++) {
+          for (let b = -1; b < 4; b++) {
+            x.fillStyle = `hsl(${rnd(22, 32)},${rnd(44, 58)}%,${rnd(42, 54)}%)`;
+            x.fillRect(b * 32 + (r % 2 ? 16 : 0) + 1, r * 16 + 1, 30, 14);
+          }
+        }
+        speckle(x, w, h, 300, ['rgba(0,0,0,0.14)', 'rgba(255,235,190,0.12)']);
+      });
+
+      TX.weatheredBrick = mkTex(256, 256, (x, w, h) => {
+        x.fillStyle = '#5a3a22'; x.fillRect(0, 0, w, h);
+        for (let r = 0; r < 16; r++) {
+          for (let b = -1; b < 8; b++) {
+            x.fillStyle = `hsl(${rnd(20, 34)},${rnd(32, 48)}%,${rnd(26, 44)}%)`;
+            x.fillRect(b * 32 + (r % 2 ? 16 : 0) + 1, r * 16 + 1, 30, 14);
+          }
+        }
+        for (let i = 0; i < 45; i++) {
+          x.fillStyle = `rgba(25, 18, 12, ${rnd(0.15, 0.35)})`;
+          x.fillRect(rnd(0, w), rnd(0, h), rnd(12, 38), rnd(12, 38));
+        }
+        speckle(x, w, h, 650, ['rgba(0,0,0,0.22)', 'rgba(235,205,155,0.12)']);
+      });
+
+      TX.wood = mkTex(128, 128, (x, w, h) => {
+        x.fillStyle = '#96612e'; x.fillRect(0, 0, w, h);
+        for (let i = 0; i < 8; i++) {
+          x.fillStyle = `hsl(30,${rnd(42, 54)}%,${rnd(32, 42)}%)`;
+          x.fillRect(i * 16, 0, 15, h);
+        }
+        x.strokeStyle = '#573414'; x.lineWidth = 10; x.strokeRect(5, 5, w - 10, h - 10);
+        x.lineWidth = 3; x.beginPath(); x.moveTo(7, 7); x.lineTo(w - 7, h - 7); x.moveTo(w - 7, 7); x.lineTo(7, h - 7); x.stroke();
+      });
+
+      TX.sand = mkTex(128, 128, (x, w, h) => {
+        x.fillStyle = '#cfa268'; x.fillRect(0, 0, w, h);
+        speckle(x, w, h, 900, ['#b38650', '#dfc08b', '#c1935b']);
+      });
+
+      TX.stone = mkTex(64, 64, (x, w, h) => {
+        x.fillStyle = '#8b836b'; x.fillRect(0, 0, w, h);
+        for (let r = 0; r < 4; r++) {
+          for (let b = 0; b < 2; b++) {
+            x.fillStyle = `hsl(44,12%,${rnd(52, 64)}%)`;
+            x.fillRect(b * 32 + (r % 2 ? 12 : 0) + 1, r * 16 + 1, 30, 14);
+          }
+        }
+      });
+
+      TX.banner = mkTex(512, 128, (x, w, h) => {
+        x.fillStyle = '#7c2d12'; x.fillRect(0, 0, w, h);
+        x.strokeStyle = '#fbbf24'; x.lineWidth = 6; x.strokeRect(6, 6, w - 12, h - 12);
+        x.fillStyle = '#fef3c7';
+        x.font = '900 30px Arial';
+        x.textAlign = 'center';
+        x.fillText('VADI ARENASI · A & B ALANI', w / 2, 56);
+        x.fillStyle = '#fdba74';
+        x.font = '700 18px Arial';
+        x.fillText('ÇUKUR · A BÖLGESİ · B BÖLGESİ', w / 2, 92);
+      });
+    }
+
+    function skyTex() {
+      return mkTex(1024, 512, (x, w, h) => {
+        const g = x.createLinearGradient(0, 0, 0, h * 0.58);
+        g.addColorStop(0, '#1e5bb8');
+        g.addColorStop(0.65, '#7cb8e8');
+        g.addColorStop(1, '#f3d8a4');
+        x.fillStyle = g; x.fillRect(0, 0, w, h);
+        for (let i = 0; i < 28; i++) {
+          const cx = rnd(0, w), cy = rnd(h * 0.12, h * 0.44), rx = rnd(55, 125), ry = rnd(10, 22);
+          const gr = x.createRadialGradient(cx, cy, 4, cx, cy, rx);
+          gr.addColorStop(0, 'rgba(255,250,235,0.5)');
+          gr.addColorStop(1, 'rgba(255,250,235,0)');
+          x.fillStyle = gr; x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); x.fill();
+        }
+      });
+    }
+
+    // ================= 3D SAHNE & SİLAH MODELLERİ =================
+    function init3D() {
+      try {
+        if (!window.THREE) {
+          setText('status', 'Three.js yüklenemedi; 2D radar/HUD modu hazır.');
+          return;
+        }
+        scene = new THREE.Scene();
+        scene.fog = new THREE.Fog(0xe2c799, 78, 195);
+        camera = new THREE.PerspectiveCamera(60, Math.max(1, innerWidth) / Math.max(1, innerHeight), 0.05, 420);
+        scene.add(camera);
+
+        renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'default' });
+        renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+        renderer.setSize(innerWidth, innerHeight);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.domElement.style.position = 'absolute';
+        renderer.domElement.style.inset = '0';
+        renderer.domElement.style.zIndex = '1';
+        ($('game-stage') || document.body).appendChild(renderer.domElement);
+
+        try {
+          makeTextures();
+          sky = new THREE.Mesh(
+            new THREE.SphereGeometry(320, 24, 14),
+            new THREE.MeshBasicMaterial({ map: skyTex(), side: THREE.BackSide, fog: false, depthWrite: false })
+          );
+          scene.add(sky);
+        } catch (_) {}
+
+        try {
+          scene.add(new THREE.HemisphereLight(0xfff4d6, 0x9d784c, 0.95));
+          const sun = new THREE.DirectionalLight(0xfff0c2, 1.25);
+          sun.position.set(36, 65, 28);
+          sun.castShadow = true;
+          sun.shadow.mapSize.set(1024, 1024);
+          const sc = sun.shadow.camera;
+          sc.left = -65; sc.right = 65; sc.top = 65; sc.bottom = -65;
+          scene.add(sun);
+        } catch (_) {}
+
+        try { buildWeaponModels(); } catch (_) {}
+        try { buildMap(DUST2_MAP); } catch (_) {}
+
+        addEventListener('resize', () => {
+          if (!renderer || !camera) return;
+          camera.aspect = Math.max(1, innerWidth) / Math.max(1, innerHeight);
+          camera.updateProjectionMatrix();
+          renderer.setSize(innerWidth, innerHeight);
+        });
+      } catch (err) {
+        setText('status', '3D sahne hatası: ' + err.message);
+      }
+    }
+
+    function makeGunMesh(style) {
+      const g = new THREE.Group();
+      const addPart = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) => {
+        const m = new THREE.Mesh(geo, mat);
+        m.position.set(x, y, z);
+        m.rotation.set(rx, ry, rz);
+        g.add(m);
+        return m;
+      };
+      const mDark = new THREE.MeshStandardMaterial({ color: 0x181c22, roughness: 0.35, metalness: 0.72 });
+      const mSteel = new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.25, metalness: 0.88 });
+      const mOlive = new THREE.MeshStandardMaterial({ color: 0x5c6e3b, roughness: 0.48, metalness: 0.22 });
+      const mWood = new THREE.MeshStandardMaterial({ color: 0x8b4513, roughness: 0.62, metalness: 0.1 });
+      const mMagWood = new THREE.MeshStandardMaterial({ color: 0x5c2d0c, roughness: 0.58, metalness: 0.2 });
+      const mGrenade = new THREE.MeshStandardMaterial({ color: 0x3f6212, roughness: 0.48 });
+      const mSmoke = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.45, metalness: 0.35 });
+
+      if (style === 'awp' || style === 'ssg08') {
+        const ch = style === 'awp' ? mOlive : mDark;
+        addPart(new THREE.BoxGeometry(0.11, 0.14, 0.84), ch, 0, 0, -0.05);
+        addPart(new THREE.BoxGeometry(0.052, 0.052, 0.92), mDark, 0, 0.025, -0.78);
+        addPart(new THREE.CylinderGeometry(0.052, 0.052, 0.44, 14), mDark, 0, 0.145, -0.14, Math.PI / 2);
+        addPart(new THREE.BoxGeometry(0.07, 0.22, 0.15), ch, 0, -0.16, 0.1);
+        addPart(new THREE.BoxGeometry(0.1, 0.13, 0.36), ch, 0, -0.02, 0.56);
+      } else if (style === 'ak47') {
+        addPart(new THREE.BoxGeometry(0.072, 0.092, 0.48), mDark, 0, 0.01, -0.05);
+        addPart(new THREE.BoxGeometry(0.078, 0.088, 0.25), mWood, 0, 0.01, -0.35);
+        addPart(new THREE.BoxGeometry(0.032, 0.032, 0.34), mDark, 0, 0.02, -0.62);
+        addPart(new THREE.BoxGeometry(0.076, 0.11, 0.27), mWood, 0, -0.02, 0.26);
+        addPart(new THREE.BoxGeometry(0.056, 0.21, 0.1), mMagWood, 0, -0.14, -0.16, -0.28);
+      } else if (style === 'm4a4') {
+        addPart(new THREE.BoxGeometry(0.072, 0.095, 0.52), mDark, 0, 0.01, -0.08);
+        addPart(new THREE.BoxGeometry(0.032, 0.032, 0.35), mDark, 0, 0.02, -0.56);
+        addPart(new THREE.BoxGeometry(0.068, 0.1, 0.26), mDark, 0, -0.02, 0.26);
+        addPart(new THREE.BoxGeometry(0.052, 0.18, 0.09), mDark, 0, -0.13, -0.15, -0.1);
+        addPart(new THREE.BoxGeometry(0.04, 0.04, 0.14), mDark, 0, 0.075, -0.08);
+      } else if (style === 'deagle' || style === 'glock18' || style === 'usps') {
+        const slideMat = style === 'deagle' ? mSteel : mDark;
+        const len = style === 'deagle' ? 0.32 : 0.24;
+        addPart(new THREE.BoxGeometry(0.052, 0.062, len), slideMat, 0, 0.02, -0.14);
+        addPart(new THREE.BoxGeometry(0.048, 0.15, 0.075), mDark, 0, -0.07, -0.02, 0.22);
+        if (style === 'usps') {
+          addPart(new THREE.CylinderGeometry(0.022, 0.022, 0.22, 10), mDark, 0, 0.025, -0.38, Math.PI / 2);
+        }
+      } else if (style === 'hegrenade') {
+        addPart(new THREE.SphereGeometry(0.075, 10, 10), mGrenade, 0, 0.02, -0.15);
+        addPart(new THREE.BoxGeometry(0.03, 0.05, 0.04), mSteel, 0, 0.09, -0.15);
+      } else if (style === 'smokegrenade') {
+        addPart(new THREE.CylinderGeometry(0.055, 0.055, 0.18, 10), mSmoke, 0, 0.02, -0.15);
+        addPart(new THREE.BoxGeometry(0.03, 0.04, 0.04), mSteel, 0, 0.12, -0.15);
+      } else {
+        addPart(new THREE.BoxGeometry(0.024, 0.05, 0.34), mSteel, 0, 0.02, -0.22);
+        addPart(new THREE.BoxGeometry(0.05, 0.06, 0.14), mDark, 0, 0, -0.02);
+      }
+      return g;
+    }
+
+    function buildWeaponModels() {
+      if (!camera) return;
+      gunGroup = new THREE.Group();
+      for (const key of Object.keys(WEAPONS)) {
+        const vm = makeGunMesh(key);
+        vm.visible = key === activeWeapon;
+        weaponViewmodels[key] = vm;
+        gunGroup.add(vm);
+      }
+      muzzle = new THREE.Mesh(
+        new THREE.SphereGeometry(0.09, 8, 6),
+        new THREE.MeshBasicMaterial({ color: 0xfde047 })
+      );
+      muzzle.position.set(0, 0.025, -1.18);
+      muzzle.visible = false;
+      gunGroup.add(muzzle);
+      gunGroup.position.set(0.28, -0.24, -0.52);
+      camera.add(gunGroup);
+    }
+
+    function textured(kind, rx, ry) {
+      const t = TX[kind].clone();
+      t.needsUpdate = true;
+      t.repeat.set(Math.max(0.5, rx), Math.max(0.5, ry));
+      return new THREE.MeshStandardMaterial({ map: t, roughness: 0.95 });
+    }
+
+    function createC4Mesh() {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(0.36, 0.12, 0.24),
+        new THREE.MeshStandardMaterial({ color: 0x3f6212, roughness: 0.5 })
+      );
+      body.position.y = 0.06;
+      const led = new THREE.Mesh(
+        new THREE.SphereGeometry(0.045, 8, 8),
+        new THREE.MeshBasicMaterial({ color: 0xef4444 })
+      );
+      led.position.set(0, 0.14, 0);
+      g.add(body, led);
+      g.userData.led = led;
+      g.visible = false;
+      return g;
+    }
+
+    // ================= ANA MERKEZ DUST II HARİTASI & BOMBA ALANLARI =================
+    function buildCenterDust2Map(m) {
+      if (!scene || !m) return;
+      if (mapGroup) scene.remove(mapGroup);
+      mapGroup = new THREE.Group();
+      mapGroup.position.set(0, 0, 0);
+      scene.add(mapGroup);
+
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(340, 340), textured('sand', 60, 60));
+      ground.rotation.x = -Math.PI / 2;
+      ground.receiveShadow = true;
+      mapGroup.add(ground);
+
+      for (const site of BOMB_SITES) {
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(site.r - 0.55, site.r, 32),
+          new THREE.MeshBasicMaterial({
+            color: site.id === 'A' ? 0xf59e0b : 0x38bdf8,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 0.55
+          })
+        );
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.set(site.x, 0.03, site.z);
+        mapGroup.add(ring);
+      }
+
+      const upperGroup = new THREE.Group();
+      const upperMat = textured('weatheredBrick', 7, 3);
+      const upperDeck = new THREE.Mesh(new THREE.BoxGeometry(26, 2.2, 10), upperMat);
+      upperDeck.position.set(8, 4.9, -15);
+      upperDeck.castShadow = true;
+      upperDeck.receiveShadow = true;
+      upperGroup.add(upperDeck);
+
+      const upperParapet = new THREE.Mesh(new THREE.BoxGeometry(26, 1.5, 0.9), upperMat);
+      upperParapet.position.set(8, 6.7, -10.3);
+      upperParapet.castShadow = true;
+      upperGroup.add(upperParapet);
+
+      const leftPillar = new THREE.Mesh(new THREE.BoxGeometry(1.8, 3.8, 2.2), upperMat);
+      leftPillar.position.set(-3.5, 1.9, -14);
+      leftPillar.castShadow = true;
+      upperGroup.add(leftPillar);
+
+      const bannerMat = new THREE.MeshBasicMaterial({ map: TX.banner });
+      const bannerMesh = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 2.1), bannerMat);
+      bannerMesh.position.set(6.5, 5.1, -9.95);
+      upperGroup.add(bannerMesh);
+      mapGroup.add(upperGroup);
+
+      const heroCrate = new THREE.Mesh(new THREE.BoxGeometry(3.4, 3.2, 3.4), textured('wood', 1.2, 1.2));
+      heroCrate.position.set(-4.6, 1.6, 3.2);
+      heroCrate.castShadow = true;
+      heroCrate.receiveShadow = true;
+      mapGroup.add(heroCrate);
+
+      colliders = Array.isArray(m.boxes) ? m.boxes.slice() : [];
+      for (const b of colliders) {
+        const [cx, cy, cz, sx, sy, sz] = b;
+        const big = Math.max(sx, sz);
+        let mat;
+        if (sy >= 3.6) mat = textured('brick', big / 4, sy / 3);
+        else if (sy <= 0.8) mat = textured('stone', big / 2.2, 0.6);
+        else mat = textured('wood', big / 2.6, sy / 2.2);
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat);
+        mesh.position.set(cx, cy, cz);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        mapGroup.add(mesh);
+      }
+
+      c4Mesh = createC4Mesh();
+      mapGroup.add(c4Mesh);
+    }
+
+    function centerAndScaleGltfModel(model, targetSpan = 82) {
+      model.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(model);
+      if (box.isEmpty()) return;
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      const maxXZ = Math.max(size.x, size.z, 1);
+      gltfScale = targetSpan / maxXZ;
+      model.scale.setScalar(gltfScale);
+      model.updateMatrixWorld(true);
+
+      box.setFromObject(model);
+      const center = new THREE.Vector3();
+      box.getCenter(center);
+      gltfYOffset = -box.min.y;
+      model.position.set(-center.x, gltfYOffset, -center.z);
+      model.updateMatrixWorld(true);
+    }
+
+    function extractCollidersFromGltf(root) {
+      const boxes = [];
+      root.updateMatrixWorld(true);
+      const tmpBox = new THREE.Box3();
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+
+      root.traverse(child => {
+        if (!child.isMesh || !child.geometry) return;
+        child.castShadow = true;
+        child.receiveShadow = true;
+        tmpBox.setFromObject(child);
+        if (tmpBox.isEmpty()) return;
+        tmpBox.getSize(size);
+        tmpBox.getCenter(center);
+
+        const isGroundSlab = size.y < 0.45 && Math.max(size.x, size.z) > 25 && center.y <= 0.25;
+        if (isGroundSlab) return;
+        if (size.x < 0.15 || size.y < 0.15 || size.z < 0.15) return;
+
+        boxes.push([center.x, center.y, center.z, size.x, size.y, size.z]);
+      });
+      return boxes;
+    }
+
+    function injectGltfMap(url, labelText) {
+      if (!scene || !THREE.GLTFLoader || !url) return;
+      const loader = new THREE.GLTFLoader();
+      setText('status', `Özel 3D harita sahneye alınıyor (${labelText})...`);
+
+      loader.load(
+        url,
+        gltf => {
+          buildCenterDust2Map(DUST2_MAP);
+          const model = gltf.scene || (gltf.scenes && gltf.scenes[0]);
+          if (!model) {
+            setText('status', 'glTF sahnesi boş; varsayılan Vadi Arenası haritası aktif.');
+            return;
+          }
+          centerAndScaleGltfModel(model, 82);
+          mapGroup.add(model);
+
+          const extracted = extractCollidersFromGltf(model);
+          if (extracted.length > 0) {
+            colliders = extracted;
+            DUST2_MAP.boxes = extracted.slice();
+          }
+          setText('status', `Özel 3D harita sahneye alındı (${labelText}) · ${colliders.length} çarpışma kutusu.`);
+        },
+        undefined,
+        () => {
+          buildCenterDust2Map(DUST2_MAP);
+          setText('status', 'glTF yüklenemedi; varsayılan Vadi Arenası haritası aktif.');
+        }
+      );
+    }
+
+    function buildMap(m) {
+      buildCenterDust2Map(m || DUST2_MAP);
+      if (gltfUrl) {
+        injectGltfMap(gltfUrl, $('gltf-label') ? $('gltf-label').textContent : 'özel.glb');
+      }
+    }
+
+    // ================= CS:GO TARZI 3. ŞAHIS KARAKTERLER =================
+    function label(text, color) {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 64;
+      const x = c.getContext('2d');
+      x.font = 'bold 34px Arial'; x.textAlign = 'center';
+      x.lineWidth = 6; x.strokeStyle = '#000';
+      x.strokeText(text, 128, 44);
+      x.fillStyle = color;
+      x.fillText(text, 128, 44);
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
+      s.scale.set(1.8, 0.45, 1);
+      s.position.y = 2.15;
+      return s;
+    }
+
+    function makeRemote(p) {
+      const T = TEAM[p.team] || TEAM[0];
+      const g = new THREE.Group();
+      const M = col => new THREE.MeshStandardMaterial({ color: col, roughness: 0.72 });
+      const box = (w, h, d, col, x, y, z, parent = g) => {
+        const k = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(col));
+        k.position.set(x, y, z); k.castShadow = true; parent.add(k); return k;
+      };
+
+      const torso = new THREE.Group();
+      torso.position.set(0, 0.8, 0);
+      g.add(torso);
+
+      box(0.56, 0.66, 0.32, T.body, 0, 0.33, 0, torso);
+      box(0.6, 0.45, 0.38, T.vest, 0, 0.37, 0, torso);
+      box(0.14, 0.14, 0.08, 0x3f4632, -0.15, 0.31, -0.21, torso);
+      box(0.14, 0.14, 0.08, 0x3f4632, 0.15, 0.31, -0.21, torso);
+      if (p.team === 1) {
+        box(0.42, 0.36, 0.16, 0x4b5320, 0, 0.44, 0.22, torso);
+      }
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.21, 12, 10), M(0xe0b48a));
+      head.position.set(0, 0.81, 0); head.castShadow = true; torso.add(head);
+
+      const helm = new THREE.Mesh(new THREE.SphereGeometry(0.245, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), M(T.helm));
+      helm.position.set(0, 0.83, 0); torso.add(helm);
+      box(0.38, 0.08, 0.1, 0x111827, 0, 0.85, -0.18, torso);
+
+      const legs = [-1, 1].map(s => {
+        const piv = new THREE.Group(); piv.position.set(s * 0.15, 0.8, 0); g.add(piv);
+        box(0.21, 0.8, 0.25, p.team === 0 ? 0x1a2238 : 0x262c22, 0, -0.4, 0, piv);
+        box(0.14, 0.18, 0.16, 0x111827, 0, -0.45, -0.1, piv);
+        box(0.22, 0.14, 0.33, 0x0b0b0b, 0, -0.76, -0.04, piv);
+        return piv;
+      });
+
+      const wKey = WEAPONS[p.weapon] ? p.weapon : 'ak47';
+      const heldGun = new THREE.Group();
+      heldGun.position.set(0.18, 0.36, -0.34);
+      const isLong = wKey === 'awp' || wKey === 'ssg08';
+      const isPistol = wKey === 'deagle' || wKey === 'glock18' || wKey === 'usps';
+      const isKnife = wKey === 'knife';
+      const gunCol = wKey === 'ak47' ? 0x8b4513 : (isLong ? 0x5c6e3b : (wKey === 'deagle' ? 0x9ca3af : (isKnife ? 0xd1d5db : 0x1f2937)));
+      const gunLen = isLong ? 1.06 : (isKnife ? 0.36 : (isPistol ? 0.34 : 0.72));
+      box(0.072, 0.09, gunLen, gunCol, 0, 0, -gunLen * 0.25, heldGun);
+      if (!isKnife) box(0.045, 0.055, 0.22, 0x16181d, 0, 0.075, -0.08, heldGun);
+      torso.add(heldGun);
+
+      if (p.team === me.team && p.id !== myId) g.add(label(p.name, T.c));
+      g.position.set(p.x, p.y, p.z);
+      scene.add(g);
+      return { g, torso, legs, phase: 0, lean: 0 };
+    }
+
+    function onSnap(list) {
+      if (!scene) return;
+      players = Array.isArray(list) ? list : [];
+      const seen = new Set();
+      for (const p of players) {
+        if (p.id === myId) {
+          me.hp = p.hp;
+          me.armor = p.armor;
+          me.alive = Boolean(p.alive);
+          continue;
+        }
+        seen.add(p.id);
+        let r = remotes.get(p.id);
+        if (!r) {
+          r = Object.assign(makeRemote(p), { tx: p.x, ty: p.y, tz: p.z, tyaw: p.yaw });
+          remotes.set(p.id, r);
+        }
+        r.tx = p.x; r.ty = p.y; r.tz = p.z; r.tyaw = p.yaw;
+        r.g.visible = Boolean(p.alive);
+      }
+      for (const [id, r] of remotes) {
+        if (!seen.has(id)) {
+          scene.remove(r.g);
+          remotes.delete(id);
+        }
+      }
+      renderBoard();
+      renderTop();
+    }
+
+    // ================= FİZİK, KAYMA VE BASAMAK TIRMANMA =================
+    function getSupportTopAt(x, z, currentY) {
+      let bestTop = 0;
+      for (const b of colliders) {
+        const [cx, cy, cz, sx, sy, sz] = b;
+        const halfX = sx * 0.5 + RADIUS * 0.65;
+        const halfZ = sz * 0.5 + RADIUS * 0.65;
+        if (Math.abs(x - cx) <= halfX && Math.abs(z - cz) <= halfZ) {
+          const top = cy + sy * 0.5;
+          if (top <= currentY + STEP_UP_MAX + 0.05 && top > bestTop) {
+            bestTop = top;
+          }
+        }
+      }
+      return bestTop;
+    }
+
+    function resolveHorizontalCollisions(o) {
+      for (const b of colliders) {
+        const [cx, cy, cz, sx, sy, sz] = b;
+        const top = cy + sy * 0.5;
+        const bot = cy - sy * 0.5;
+
+        if (top - o.y <= STEP_UP_MAX && top > o.y && o.vy <= 1.6) {
+          const minX = cx - sx * 0.5 - RADIUS;
+          const maxX = cx + sx * 0.5 + RADIUS;
+          const minZ = cz - sz * 0.5 - RADIUS;
+          const maxZ = cz + sz * 0.5 + RADIUS;
+          if (o.x > minX && o.x < maxX && o.z > minZ && o.z < maxZ) {
+            o.y = top;
+            o.vy = 0;
+            o.onGround = true;
+          }
+          continue;
+        }
+
+        if (o.y + 1.75 > bot && o.y < top - 0.05) {
+          const pad = RADIUS + (o.bot ? 0.25 : 0);
+          const minX = cx - sx * 0.5 - pad;
+          const maxX = cx + sx * 0.5 + pad;
+          const minZ = cz - sz * 0.5 - pad;
+          const maxZ = cz + sz * 0.5 + pad;
+          if (o.x > minX && o.x < maxX && o.z > minZ && o.z < maxZ) {
+            const pL = o.x - minX, pR = maxX - o.x, pD = o.z - minZ, pU = maxZ - o.z;
+            const m = Math.min(pL, pR, pD, pU);
+            if (m === pL) o.x = minX;
+            else if (m === pR) o.x = maxX;
+            else if (m === pD) o.z = minZ;
+            else o.z = maxZ;
+            if (o.bot) {
+              o.strafeDir = (m === pL || m === pR) ? (o.z > cz ? 1 : -1) : (o.x > cx ? 1 : -1);
+            }
+          }
+        }
+      }
+    }
+
+    function physics(o, dt) {
+      o.vy -= GRAV * dt;
+      o.y += o.vy * dt;
+      o.onGround = false;
+
+      resolveHorizontalCollisions(o);
+
+      const supportTop = getSupportTopAt(o.x, o.z, o.y + 0.15);
+      if (o.y <= supportTop && o.vy <= 0) {
+        o.y = supportTop;
+        o.vy = 0;
+        o.onGround = true;
+      }
+
+      if (o.y <= 0) {
+        o.y = 0;
+        o.vy = 0;
+        o.onGround = true;
+      }
+
+      o.x = clamp(o.x, -56.2, 56.2);
+      o.z = clamp(o.z, -56.2, 56.2);
+    }
+
+    function currentSpeed() {
+      if (actionProgress.active) return WALK * 0.25;
+      const w = WEAPONS[activeWeapon] || WEAPONS.awp;
+      let sp = WALK;
+      if (activeWeapon === 'knife') sp = WALK * 1.24;
+      else if (activeWeapon === 'ssg08') sp = WALK * 1.07;
+      else if (w.canScope && scoped === 2) sp = WALK * 0.36;
+      else if (w.canScope && scoped === 1) sp = WALK * 0.54;
+      if (keys.ShiftLeft || keys.ShiftRight) sp *= 0.56;
+      return sp;
+    }
+
+    function getSpectatablePlayers() {
+      const aliveList = players.filter(p => p.alive);
+      if (aliveList.length > 0) return aliveList;
+      return players.filter(p => p.id !== myId);
+    }
+
+    function cycleSpectateTarget(dir = 1) {
+      const list = getSpectatablePlayers();
+      if (list.length === 0) {
+        specTargetId = null;
+        return null;
+      }
+      const idx = list.findIndex(p => p.id === specTargetId);
+      const nextIdx = idx < 0
+        ? (dir >= 0 ? 0 : list.length - 1)
+        : (idx + dir + list.length) % list.length;
+      const chosen = list[nextIdx];
+      specTargetId = chosen.id;
+      return chosen;
+    }
+
+    function updateSpectatorCamera(dt) {
+      if (!camera) return;
+      let target = players.find(p => p.id === specTargetId && p.alive);
+      if (!target) {
+        target = cycleSpectateTarget(1);
+      }
+
+      if (target) {
+        toggleCls('spec-bar', 'on', true);
+        setText('spec-target', `${target.name} (${TEAM[target.team] ? TEAM[target.team].n : ''})`);
+        setStyle('spec-target', 'color', TEAM[target.team] ? TEAM[target.team].c : '#fde68a');
+
+        if (keys.KeyA || keys.ArrowLeft) specYawOffset += 1.6 * dt;
+        if (keys.KeyD || keys.ArrowRight) specYawOffset -= 1.6 * dt;
+
+        const yaw = (num(target.yaw) || 0) + specYawOffset;
+        const backDist = 3.8;
+        const camX = clamp(target.x + Math.sin(yaw) * backDist, -39.5, 39.5);
+        const camZ = clamp(target.z + Math.cos(yaw) * backDist, -39.5, 39.5);
+        const camY = target.y + EYE + 0.65;
+
+        camera.position.lerp(new THREE.Vector3(camX, camY, camZ), clamp(dt * 12, 0, 1));
+        camera.lookAt(target.x, target.y + 1.35, target.z);
+        if (gunGroup) gunGroup.visible = false;
+        setStyle('cross', 'display', 'none');
+        setStyle('scope', 'display', 'none');
+      } else {
+        toggleCls('spec-bar', 'on', true);
+        setText('spec-target', 'Tüm oyuncular elendi · Yeni tur bekleniyor');
+        setStyle('spec-target', 'color', '#cbd5e1');
+        camera.position.lerp(new THREE.Vector3(0, 26, 16), clamp(dt * 5, 0, 1));
+        camera.lookAt(0, 0, -10);
+        if (gunGroup) gunGroup.visible = false;
+        setStyle('cross', 'display', 'none');
+      }
+    }
+
+    function updateLocal(dt) {
+      if (buyMenuOpen || matchEnded) return;
+      let fx = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0);
+      let sx = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
+      if (mv) { fx = -mv.y; sx = mv.x; }
+      const len = Math.hypot(fx, sx);
+      if (len > 1) { fx /= len; sx /= len; }
+
+      const speed = currentSpeed();
+      const fwd = [-Math.sin(me.yaw), -Math.cos(me.yaw)];
+      const right = [Math.cos(me.yaw), -Math.sin(me.yaw)];
+      me.x += (fwd[0] * fx + right[0] * sx) * speed * dt;
+      me.z += (fwd[1] * fx + right[1] * sx) * speed * dt;
+
+      if ((keys.Space || jumpHeld) && me.onGround && !actionProgress.active) {
+        me.vy = JUMP;
+        me.onGround = false;
+      }
+      physics(me, dt);
+    }
+
+    // ================= REKABETÇİ TUR & BOMBA YÖNETİMİ =================
+    function getNearbyBombSite() {
+      for (const s of BOMB_SITES) {
+        if (Math.hypot(me.x - s.x, me.z - s.z) <= s.r) return s;
+      }
+      return null;
+    }
+
+    function resetAmmoAndInventoryForNewRound() {
+      for (const k of Object.keys(WEAPONS)) {
+        if (WEAPONS[k].mag > 0) {
+          ammoState[k] = { ammo: WEAPONS[k].mag, reserve: WEAPONS[k].reserve };
+        }
+      }
+      heCount = allUnlockedAtStart ? 2 : 1;
+      smokeCount = allUnlockedAtStart ? 2 : 0;
+      me.reloadTimer = 0;
+      scoped = 0;
+      updateScope();
+      renderWeaponList();
+      updateAmmoHud();
+    }
+
+    function clearFieldEntities() {
+      for (const gr of activeGrenades) {
+        if (scene && gr.mesh) scene.remove(gr.mesh);
+      }
+      activeGrenades.length = 0;
+
+      for (const sm of activeSmokes) {
+        if (scene && sm.group) scene.remove(sm.group);
+      }
+      activeSmokes.length = 0;
+    }
+
+    function startCompetitiveRound(nextRoundNum, resetScores = false) {
+      if (resetScores) {
+        ctRounds = 0;
+        trRounds = 0;
+        roundNumber = 1;
+      } else {
+        roundNumber = nextRoundNum;
+      }
+
+      roundEnded = false;
+      roundResetCountdown = 0;
+      matchEnded = false;
+      matchRestartCountdown = 0;
+      roundTimer = ROUND_DURATION;
+
+      bombState = {
+        planted: false,
+        site: null,
+        x: 0,
+        y: 0,
+        z: 0,
+        fuseLeft: BOMB_FUSE_TIME,
+        planterId: null,
+        planterName: '',
+        defuseElapsed: 0
+      };
+      actionProgress = { active: false, mode: null, elapsed: 0, duration: PLANT_DURATION, site: null };
+      if (c4Mesh) c4Mesh.visible = false;
+      toggleCls('c4-box', 'on', false);
+      toggleCls('c4-hint', 'on', false);
+      toggleCls('clock', 'armed', false);
+      specTargetId = null;
+      specYawOffset = 0;
+      toggleCls('spec-bar', 'on', false);
+      if (gunGroup) gunGroup.visible = true;
+      setStyle('cross', 'display', 'block');
+      toggleCls('round-banner', 'on', false);
+      toggleCls('match-end', 'on', false);
+      showMsg('');
+
+      clearFieldEntities();
+      resetAmmoAndInventoryForNewRound();
+
+      for (const p of SIM.players.values()) {
+        const sp = spawnPt(p.team);
+        Object.assign(p, {
+          x: sp.x, y: sp.y, z: sp.z, vy: 0,
+          hp: 100, armor: 100, alive: true,
+          wp: null, wpT: 0, tid: null, react: 0, stepIdx: 0
+        });
+      }
+
+      const mySp = spawnPt(me.team);
+      Object.assign(me, {
+        x: mySp.x, y: mySp.y, z: mySp.z, vy: 0,
+        hp: 100, armor: 100, alive: true, reloadTimer: 0
+      });
+
+      renderTop();
+      renderBoard();
+      addLine('feed', `<b style="color:#fde68a">TUR ${roundNumber} BAŞLADI · HERKES DOĞDU</b>`, 4000);
+    }
+
+    function concludeCompetitiveRound(winTeam, reasonText) {
+      if (roundEnded || matchEnded) return;
+      roundEnded = true;
+      roundResetCountdown = ROUND_RESET_DELAY;
+      actionProgress = { active: false, mode: null, elapsed: 0, duration: PLANT_DURATION, site: null };
+      toggleCls('c4-box', 'on', false);
+      toggleCls('c4-hint', 'on', false);
+      toggleCls('clock', 'armed', false);
+
+      if (winTeam === 0) ctRounds++;
+      else if (winTeam === 1) trRounds++;
+
+      for (const p of SIM.players.values()) {
+        const won = p.team === winTeam;
+        p.money = clamp((p.money || 2400) + (won ? 3250 : 1900), 0, 16000);
+        if (!p.bot) {
+          me.money = p.money;
+          setText('mn', me.money);
+        }
+      }
+
+      renderTop();
+      renderBoard();
+
+      const winnerLabel = winTeam === 0 ? 'CT TAKIMI KAZANDI' : 'TR TAKIMI KAZANDI';
+      setText('round-banner-title', `${winnerLabel} · ${reasonText}`);
+      setText('round-banner-sub', `Yeni tur ${ROUND_RESET_DELAY.toFixed(0)} sn içinde sıfırlanarak başlayacak`);
+      toggleCls('round-banner', 'on', true);
+      addLine('feed', `<b style="color:${winTeam === 0 ? '#38a8ff' : '#ffb020'}">TUR ${roundNumber}: ${escapeHtml(reasonText)}</b>`, 5000);
+
+      triggerAdSenseBreak('next', 'round_end_' + roundNumber);
+      if (ctRounds >= WIN_ROUNDS || trRounds >= WIN_ROUNDS) {
+        matchEnded = true;
+        matchRestartCountdown = 6.0;
+        const matchWinner = ctRounds >= WIN_ROUNDS ? 'CT TAKIMI MAÇI KAZANDI!' : 'TR TAKIMI MAÇI KAZANDI!';
+        setText('end-title', matchWinner);
+        setText('end-ct', ctRounds);
+        setText('end-tr', trRounds);
+        setText('end-sub', 'Her şey sıfırlanıp yeni rekabetçi maç 6 sn içinde başlıyor...');
+        toggleCls('match-end', 'on', true);
+        triggerAdSenseBreak('browse', 'match_end');
+      }
+    }
+
+    function checkEliminationRoundWin() {
+      if (roundEnded || matchEnded) return;
+      let ctAlive = 0, trAlive = 0;
+      for (const p of SIM.players.values()) {
+        if (!p.alive) continue;
+        if (p.team === 0) ctAlive++;
+        else trAlive++;
+      }
+      if (trAlive === 0 && !bombState.planted) {
+        concludeCompetitiveRound(0, 'TÜM TR OYUNCULAR ELENDİ');
+      } else if (ctAlive === 0) {
+        concludeCompetitiveRound(1, 'TÜM CT OYUNCULAR ELENDİ');
+      }
+    }
+
+    function updateBombSystem(dt) {
+      if (matchEnded) {
+        matchRestartCountdown -= dt;
+        setText('end-sub', `Her şey sıfırlanıp yeni rekabetçi maç ${Math.max(1, Math.ceil(matchRestartCountdown))} sn içinde başlıyor...`);
+        if (matchRestartCountdown <= 0) {
+          startCompetitiveRound(1, true);
+        }
+        return;
+      }
+
+      if (roundEnded) {
+        roundResetCountdown -= dt;
+        if (roundResetCountdown <= 0) {
+          startCompetitiveRound(roundNumber + 1, false);
+        }
+        return;
+      }
+
+      const site = getNearbyBombSite();
+      const holdingE = Boolean(keys.KeyE);
+
+      if (!bombState.planted) {
+        if (me.alive && me.team === 1 && site) {
+          setText('c4-label', `${site.name} İÇİN [E] BASILI TUT: BOMBA KUR`);
+          toggleCls('c4-hint', 'on', !holdingE);
+          if (holdingE) {
+            if (!actionProgress.active || actionProgress.mode !== 'plant') {
+              actionProgress = { active: true, mode: 'plant', elapsed: 0, duration: PLANT_DURATION, site };
+              sfxBeep(880);
+            }
+            actionProgress.elapsed += dt;
+            const pct = clamp((actionProgress.elapsed / actionProgress.duration) * 100, 0, 100);
+            setText('c4-label', `C4 KURULUYOR (${site.id})... %${Math.floor(pct)}`);
+            setStyle('c4-fill', 'width', pct + '%');
+            toggleCls('c4-fill', 'defuse', false);
+            toggleCls('c4-box', 'on', true);
+
+            if (actionProgress.elapsed >= actionProgress.duration) {
+              bombState = {
+                planted: true,
+                site: site.id,
+                x: me.x,
+                y: me.y,
+                z: me.z,
+                fuseLeft: BOMB_FUSE_TIME,
+                planterId: myId,
+                planterName: ($('name') && $('name').value.trim()) || 'TR',
+                defuseElapsed: 0
+              };
+              if (c4Mesh) {
+                c4Mesh.position.set(me.x, me.y, me.z);
+                c4Mesh.visible = true;
+              }
+              actionProgress = { active: false, mode: null, elapsed: 0, duration: PLANT_DURATION, site: null };
+              toggleCls('c4-box', 'on', false);
+              toggleCls('clock', 'armed', true);
+              sfxBeep(1320);
+              addLine('feed', `<b style="color:#ffb020">C4 ${site.id} BÖLGESİNDE KURULDU!</b>`, 5000);
+              me.money = Math.min(16000, me.money + 300);
+            }
+          } else if (actionProgress.active && actionProgress.mode === 'plant') {
+            actionProgress = { active: false, mode: null, elapsed: 0, duration: PLANT_DURATION, site: null };
+            toggleCls('c4-box', 'on', false);
+          }
+        } else {
+          toggleCls('c4-hint', 'on', false);
+          if (actionProgress.active && actionProgress.mode === 'plant') {
+            actionProgress = { active: false, mode: null, elapsed: 0, duration: PLANT_DURATION, site: null };
+            toggleCls('c4-box', 'on', false);
+          }
+        }
+      } else {
+        toggleCls('c4-hint', 'on', false);
+        bombState.fuseLeft = Math.max(0, bombState.fuseLeft - dt);
+        if (c4Mesh && c4Mesh.userData && c4Mesh.userData.led) {
+          const blink = Math.sin(performance.now() * 0.018) > 0;
+          c4Mesh.userData.led.material.color.setHex(blink ? 0xef4444 : 0x450a0a);
+        }
+
+        const nearBomb = Math.hypot(me.x - bombState.x, me.z - bombState.z) <= 3.6;
+        if (me.alive && me.team === 0 && nearBomb && holdingE) {
+          if (!actionProgress.active || actionProgress.mode !== 'defuse') {
+            actionProgress = { active: true, mode: 'defuse', elapsed: 0, duration: DEFUSE_DURATION, site: bombState.site };
+            sfxBeep(1120);
+          }
+          actionProgress.elapsed += dt;
+          const pct = clamp((actionProgress.elapsed / actionProgress.duration) * 100, 0, 100);
+          setText('c4-label', `C4 ÇÖZÜLÜYOR (${bombState.site})... %${Math.floor(pct)}`);
+          setStyle('c4-fill', 'width', pct + '%');
+          toggleCls('c4-fill', 'defuse', true);
+          toggleCls('c4-box', 'on', true);
+
+          if (actionProgress.elapsed >= actionProgress.duration) {
+            me.money = Math.min(16000, me.money + 400);
+            sfxBeep(1560);
+            concludeCompetitiveRound(0, 'BOMBA ÇÖZÜLDÜ');
+            return;
+          }
+        } else if (actionProgress.active && actionProgress.mode === 'defuse') {
+          actionProgress = { active: false, mode: null, elapsed: 0, duration: DEFUSE_DURATION, site: null };
+          toggleCls('c4-box', 'on', false);
+        }
+
+        if (bombState.fuseLeft <= 0) {
+          simExplode(bombState.x, bombState.y, bombState.z, { id: -99, name: 'C4', team: 1 });
+          concludeCompetitiveRound(1, 'BOMBA PATLADI');
+        }
+      }
+    }
+
+    // ================= SİLAHLAR, BOMBALAR & SATIN ALMA =================
+    function getZoneName(x, z) {
+      let best = 'MERKEZ KORİDOR', bd = Infinity;
+      for (const zn of ZONES) {
+        const d = Math.hypot(x - zn.x, z - zn.z);
+        if (d < bd) { bd = d; best = zn.name; }
+      }
+      return best;
+    }
+
+    function renderWeaponList() {
+      const wl = $('wl');
+      if (!wl) return;
+      const slots = [1, 2, 3, 4];
+      wl.innerHTML = slots.map(sl => {
+        const k = loadout[sl];
+        const w = WEAPONS[k];
+        if (!w) return '';
+        let extra = '';
+        if (sl === 4) {
+          extra = ` (${k === 'smokegrenade' ? smokeCount : heCount})`;
+        }
+        const on = activeWeapon === k ? ' class="on"' : '';
+        return `<div id="slot-${sl}"${on}>${sl} &nbsp;${w.name}${extra}</div>`;
+      }).join('');
+      for (const sl of slots) {
+        const el = $('slot-' + sl);
+        if (el) el.addEventListener('click', () => selectSlot(sl));
+      }
+    }
+
+    function selectSlot(sl) {
+      const key = loadout[sl];
+      if (key) selectWeaponByKey(key);
+    }
+
+    function selectWeaponByKey(key) {
+      const w = WEAPONS[key];
+      if (!w) return;
+      if (!allUnlockedAtStart && !ownedWeapons.has(key)) {
+        showMsg(w.name + ' alınmadı! [B] ile satın al.');
+        return;
+      }
+      activeWeapon = key;
+      loadout[w.slot] = key;
+      me.reloadTimer = 0;
+      if (me.alive && !roundEnded) showMsg('');
+      if (!w.canScope) {
+        scoped = 0;
+        updateScope();
+      }
+      for (const [k, vm] of Object.entries(weaponViewmodels)) {
+        if (vm) vm.visible = k === activeWeapon;
+      }
+      renderWeaponList();
+      updateAmmoHud();
+    }
+
+    function cycleScope() {
+      const w = WEAPONS[activeWeapon];
+      if (!w || !w.canScope || !me.alive || roundEnded || matchEnded) return;
+      const maxZ = w.maxZoom || 2;
+      scoped = (scoped + 1) % (maxZ + 1);
+      updateScope();
+    }
+
+    function updateScope() {
+      const w = WEAPONS[activeWeapon];
+      const active = Boolean(w && w.canScope && scoped > 0);
+      toggleCls('scope', 'on', active);
+      setText('scope-tag', scoped === 2 ? 'DÜRBÜN 9x' : 'DÜRBÜN 25x');
+      if (gunGroup) gunGroup.visible = !active;
+      setStyle('cross', 'display', active ? 'none' : 'block');
+    }
+
+    function updateAmmoHud() {
+      const w = WEAPONS[activeWeapon] || WEAPONS.knife;
+      if (w.slot === 4) {
+        const cnt = activeWeapon === 'smokegrenade' ? smokeCount : heCount;
+        setText('am', cnt);
+        setText('rs', 'BOMBA');
+        toggleCls('ammo', 'low', cnt <= 0);
+        return;
+      }
+      if (w.mag <= 0) {
+        setText('am', '∞');
+        setText('rs', w.name.toUpperCase());
+        toggleCls('ammo', 'low', false);
+        return;
+      }
+      const st = ammoState[activeWeapon] || { ammo: w.mag, reserve: w.reserve };
+      setText('am', st.ammo);
+      setText('rs', st.reserve);
+      toggleCls('ammo', 'low', st.ammo <= Math.max(2, Math.floor(w.mag * 0.15)));
+    }
+
+    function toggleBuyMenu(force) {
+      if (!joined) return;
+      buyMenuOpen = typeof force === 'boolean' ? force : !buyMenuOpen;
+      toggleCls('buy-menu', 'open', buyMenuOpen);
+      if (buyMenuOpen) {
+        fireHeld = false;
+        if (document.pointerLockElement && document.exitPointerLock) {
+          try { document.exitPointerLock(); } catch (_) {}
+        }
+        renderBuyMenu();
+      } else {
+        tryLockPointer();
+      }
+    }
+
+    function renderBuyMenu() {
+      setText('buy-mn', me.money);
+      const tabs = [
+        ['primary', 'ANA SİLAH (1)'],
+        ['pistols', 'TABANCA (2)'],
+        ['melee', 'BIÇAK (3)'],
+        ['grenades', 'BOMBALAR (4)'],
+        ['armor', 'ZIRH & KASK']
+      ];
+      setHtml('buy-tabs', tabs.map(([id, labelTxt]) =>
+        `<button type="button" class="btab${buyTab === id ? ' active' : ''}" data-cat="${id}">${labelTxt}</button>`
+      ).join(''));
+      document.querySelectorAll('#buy-tabs .btab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          buyTab = btn.getAttribute('data-cat') || 'primary';
+          renderBuyMenu();
+        });
+      });
+
+      const list = [];
+      if (buyTab === 'armor') {
+        for (const eq of Object.values(ARMOR_ITEMS)) list.push({ ...eq, isArmor: true });
+      } else {
+        for (const w of Object.values(WEAPONS)) {
+          if (w.cat === buyTab) list.push({ ...w, isArmor: false });
+        }
+      }
+
+      setHtml('buy-grid', list.map(item => {
+        const canAfford = me.money >= item.price;
+        const owned = !item.isArmor && item.cat !== 'grenades' && (allUnlockedAtStart || ownedWeapons.has(item.key));
+        const btnLabel = owned ? 'KUŞAN' : ('AL $' + item.price);
+        const disabled = !owned && !canAfford;
+        return `<div class="bitem">
+          <div>
+            <div class="bitem-name">${escapeHtml(item.name)}</div>
+            <div class="bitem-stat">${escapeHtml(item.stat)}</div>
+          </div>
+          <div class="bitem-foot">
+            <span class="bprice">${item.price === 0 ? 'ÜCRETSİZ' : '$' + item.price}</span>
+            <button type="button" class="bbuy" data-buy="${item.key}" data-arm="${item.isArmor ? '1' : '0'}" ${disabled ? 'disabled' : ''}>${btnLabel}</button>
+          </div>
+        </div>`;
+      }).join(''));
+
+      document.querySelectorAll('#buy-grid .bbuy').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-buy');
+          const isArm = btn.getAttribute('data-arm') === '1';
+          if (isArm) buyArmor(key);
+          else buyWeapon(key);
+        });
+      });
+    }
+
+    function buyWeapon(key) {
+      const w = WEAPONS[key];
+      if (!w) return;
+      if (key === 'smokegrenade' || key === 'hegrenade') {
+        const alreadyOwned = allUnlockedAtStart;
+        if (!alreadyOwned) {
+          if (me.money < w.price) return;
+          me.money -= w.price;
+        }
+        if (key === 'smokegrenade') smokeCount = Math.min(3, smokeCount + 1);
+        else heCount = Math.min(3, heCount + 1);
+        loadout[4] = key;
+        selectWeaponByKey(key);
+        setText('mn', me.money);
+        renderBuyMenu();
+        return;
+      }
+
+      const alreadyOwned = allUnlockedAtStart || ownedWeapons.has(key);
+      if (!alreadyOwned) {
+        if (me.money < w.price) return;
+        me.money -= w.price;
+        ownedWeapons.add(key);
+      }
+      if (w.mag > 0) {
+        ammoState[key] = { ammo: w.mag, reserve: w.reserve };
+      }
+      loadout[w.slot] = key;
+      selectWeaponByKey(key);
+      setText('mn', me.money);
+      renderBuyMenu();
+    }
+
+    function buyArmor(key) {
+      const eq = ARMOR_ITEMS[key];
+      if (!eq || me.money < eq.price) return;
+      me.money -= eq.price;
+      me.armor = 100;
+      setText('mn', me.money);
+      renderBuyMenu();
+    }
+
+    function throwGrenade(specificType = null) {
+      if (!me.alive || !camera || !scene || roundEnded || matchEnded) return;
+      const gType = specificType || (activeWeapon === 'smokegrenade' ? 'smokegrenade' : 'hegrenade');
+      if (gType === 'smokegrenade') {
+        if (smokeCount <= 0) return;
+        smokeCount--;
+      } else {
+        if (heCount <= 0) return;
+        heCount--;
+      }
+      renderWeaponList();
+      updateAmmoHud();
+
+      const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+      const mesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.11, 8, 8),
+        new THREE.MeshStandardMaterial({ color: gType === 'smokegrenade' ? 0x64748b : 0x3f6212, roughness: 0.5 })
+      );
+      mesh.position.set(me.x + dir.x * 0.6, me.y + EYE - 0.1, me.z + dir.z * 0.6);
+      scene.add(mesh);
+      activeGrenades.push({
+        type: gType,
+        mesh,
+        vx: dir.x * 16.5,
+        vy: dir.y * 16.5 + 4.4,
+        vz: dir.z * 16.5,
+        fuse: gType === 'smokegrenade' ? 1.1 : 1.4
+      });
+      showMsg((gType === 'smokegrenade' ? 'Sis bombası' : 'El bombası') + ' atıldı!');
+      setTimeout(() => { if (!me.reloadTimer && me.alive && !roundEnded) showMsg(''); }, 850);
+    }
+
+    function spawnSmokeCloud(x, y, z) {
+      if (!scene) return;
+      const group = new THREE.Group();
+      const cloudMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 1, transparent: true, opacity: 0.92 });
+      const puffs = [];
+      for (let i = 0; i < 14; i++) {
+        const r = rnd(1.3, 2.3);
+        const p = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), cloudMat);
+        p.position.set(x + rnd(-2.2, 2.2), Math.max(0.8, y + rnd(0.4, 2.2)), z + rnd(-2.2, 2.2));
+        group.add(p);
+        puffs.push(p);
+      }
+      scene.add(group);
+      const cloud = { x, y: Math.max(0.5, y), z, radius: 4.6, expiresAt: performance.now() + 9500, group, puffs };
+      activeSmokes.push(cloud);
+      setTimeout(() => {
+        if (scene) scene.remove(group);
+        const idx = activeSmokes.indexOf(cloud);
+        if (idx >= 0) activeSmokes.splice(idx, 1);
+      }, 9500);
+    }
+
+    function isBlockedBySmoke(a, b) {
+      for (const sm of activeSmokes) {
+        const abx = b[0] - a[0], aby = b[1] - a[1], abz = b[2] - a[2];
+        const abLen2 = abx * abx + aby * aby + abz * abz;
+        if (abLen2 < 1e-5) continue;
+        const t = clamp(((sm.x - a[0]) * abx + (sm.y + 1.1 - a[1]) * aby + (sm.z - a[2]) * abz) / abLen2, 0, 1);
+        const cx = a[0] + abx * t, cy = a[1] + aby * t, cz = a[2] + abz * t;
+        if (Math.hypot(cx - sm.x, cy - (sm.y + 1.1), cz - sm.z) <= sm.radius) return true;
+      }
+      return false;
+    }
+
+    function tracer(o, d, dist, colorHex = 0xfde047) {
+      if (!scene) return;
+      const a = new THREE.Vector3(o[0], o[1] - 0.14, o[2]);
+      const b = new THREE.Vector3(o[0] + d[0] * dist, o[1] + d[1] * dist, o[2] + d[2] * dist);
+      const geo = new THREE.BufferGeometry().setFromPoints([a, b]);
+      const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0.92 }));
+      scene.add(line);
+      setTimeout(() => {
+        if (scene) scene.remove(line);
+        geo.dispose();
+      }, 120);
+    }
+
+    function fire() {
+      if (!me.alive || !camera || buyMenuOpen || actionProgress.active || roundEnded || matchEnded) return;
+      const w = WEAPONS[activeWeapon] || WEAPONS.awp;
+      const now = performance.now();
+
+      if (w.slot === 4) {
+        if (now - me.lastShot < w.cd) return;
+        me.lastShot = now;
+        recoilKick = w.kick;
+        throwGrenade(activeWeapon);
+        return;
+      }
+
+      if (activeWeapon === 'knife') {
+        if (now - me.lastShot < w.cd) return;
+        me.lastShot = now;
+        sfxKnife();
+        recoilKick = w.kick;
+        const o = camera.position.clone();
+        const d = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+        if (ws && ws.readyState === 1) {
+          ws.send(JSON.stringify({ t: 'knife', ox: o.x, oy: o.y, oz: o.z, dx: d.x, dy: d.y, dz: d.z }));
+        }
+        return;
+      }
+
+      if (me.reloadTimer > 0 || now - me.lastShot < w.cd) return;
+      const st = ammoState[activeWeapon];
+      if (!st || st.ammo <= 0) {
+        reload();
+        return;
+      }
+
+      me.lastShot = now;
+      st.ammo--;
+      updateAmmoHud();
+
+      const o = camera.position.clone();
+      const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+      const spread = (w.canScope && scoped > 0) ? w.spread : w.hipSpread;
+      dir.x += rnd(-spread, spread);
+      dir.y += rnd(-spread, spread);
+      dir.z += rnd(-spread, spread);
+      dir.normalize();
+
+      if (ws && ws.readyState === 1) {
+        ws.send(JSON.stringify({
+          t: 'shoot',
+          weapon: activeWeapon,
+          ox: o.x, oy: o.y, oz: o.z,
+          dx: dir.x, dy: dir.y, dz: dir.z
+        }));
+      }
+
+      tracer([o.x, o.y, o.z], [dir.x, dir.y, dir.z], 220, w.auto ? 0xfbbf24 : 0xfde047);
+      sfxShot(w.auto ? 0.62 : 0.92, w.auto);
+      me.pitch = clamp(me.pitch + w.recoil, -1.5, 1.5);
+      recoilKick = w.kick;
+
+      if (muzzle) {
+        muzzle.position.z = w.auto ? -0.78 : -1.18;
+        muzzle.visible = true;
+        setTimeout(() => { if (muzzle) muzzle.visible = false; }, 55);
+      }
+
+      if (st.ammo === 0) reload();
+    }
+
+    function reload() {
+      const w = WEAPONS[activeWeapon];
+      if (!w || w.mag <= 0 || me.reloadTimer > 0 || !me.alive || roundEnded || matchEnded) return;
+      const st = ammoState[activeWeapon];
+      if (!st || st.ammo === w.mag || st.reserve <= 0) return;
+      scoped = 0;
+      updateScope();
+      me.reloadTimer = w.reloadTime;
+      showMsg(w.name + ' şarjör değişiyor...');
+    }
+
+    // ================= HUD & RADAR =================
+    function renderTop() {
+      const icons = ['', ''], cnt = [0, 0];
+      for (const p of players) {
+        if (cnt[p.team]++ < 8) {
+          icons[p.team] += `<i style="background:${p.alive ? TEAM[p.team].c : '#475569'}"></i>`;
+        }
+      }
+      setText('s0', ctRounds);
+      setText('s1', trRounds);
+      setText('round-badge', `TUR ${roundNumber} · İLK ${WIN_ROUNDS}`);
+      setHtml('ico0', icons[0]);
+      setHtml('ico1', icons[1]);
+    }
+
+    function renderBoard() {
+      const sorted = [...players].sort((a, b) => a.team - b.team || b.kills - a.kills);
+      setHtml('rows', sorted.map(p =>
+        `<tr style="color:${TEAM[p.team].c};${p.id === myId ? 'font-weight:900' : ''}"><td>${escapeHtml(p.name)}${p.alive ? '' : ' ☠'}</td><td>${TEAM[p.team].n}</td><td>${num(p.kills)}</td><td>${num(p.deaths)}</td></tr>`
+      ).join(''));
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function addLine(boxId, html, ms) {
+      const box = $(boxId);
+      if (!box) return;
+      const d = document.createElement('div');
+      d.innerHTML = html;
+      box.appendChild(d);
+      setTimeout(() => d.remove(), ms);
+    }
+
+    function flashHit(head) {
+      sfxHit(head);
+      const h = $('hit');
+      if (!h) return;
+      h.style.filter = head ? 'drop-shadow(0 0 6px #fde047)' : '';
+      h.classList.add('on');
+      setTimeout(() => { if (h) h.classList.remove('on'); }, 150);
+    }
+
+    function showMsg(t) {
+      setText('msg', t || '');
+      setStyle('msg', 'display', t ? 'block' : 'none');
+    }
+
+    function drawRadar(now) {
+      const radarEl = $('radar');
+      if (!radarEl) return;
+      const c = radarEl.getContext('2d');
+      if (!c) return;
+
+      setText('zone-tag', getZoneName(me.x, me.z));
+      const W = radarEl.width, H = radarEl.height;
+      c.clearRect(0, 0, W, H);
+      c.save();
+
+      if (radarPlanMode) {
+        const S = W / 118;
+        const P = (x, z) => [W * 0.5 + x * S, H * 0.5 + z * S];
+        c.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        c.fillRect(0, 0, W, H);
+        c.fillStyle = 'rgba(205,225,245,.42)';
+        for (const b of colliders) {
+          if (b[4] < 0.8) continue;
+          const [qx, qz] = P(b[0] - b[3] / 2, b[2] - b[5] / 2);
+          c.fillRect(qx, qz, b[3] * S, b[5] * S);
+        }
+        c.fillStyle = '#fde68a'; c.font = 'bold 12px Arial';
+        for (const s of BOMB_SITES) {
+          c.fillText(s.id, ...P(s.x, s.z));
+        }
+
+        for (const p of players) {
+          if (!p.alive) continue;
+          const same = p.team === me.team;
+          if (p.id !== myId && !same && now - (shotAt[p.id] || -1e9) > 2500) continue;
+          const q = P(p.x, p.z);
+          c.fillStyle = p.id === myId ? '#ffffff' : (same ? '#4aa3ff' : '#ff4444');
+          c.beginPath(); c.arc(q[0], q[1], p.id === myId ? 4.5 : 3.5, 0, Math.PI * 2); c.fill();
+        }
+      } else {
+        const R = W * 0.5, S = 1.9;
+        const f = [-Math.sin(me.yaw), -Math.cos(me.yaw)];
+        const r = [Math.cos(me.yaw), -Math.sin(me.yaw)];
+        const P = (x, z) => {
+          const dx = x - me.x, dz = z - me.z;
+          return [R + (dx * r[0] + dz * r[1]) * S, R - (dx * f[0] + dz * f[1]) * S];
+        };
+        c.beginPath(); c.arc(R, R, R, 0, Math.PI * 2); c.clip();
+
+        c.fillStyle = 'rgba(205,225,245,.42)';
+        for (const b of colliders) {
+          if (b[4] < 0.8) continue;
+          c.beginPath();
+          [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, d], i) => {
+            const q = P(b[0] + a * b[3] / 2, b[2] + d * b[5] / 2);
+            i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]);
+          });
+          c.fill();
+        }
+
+        for (const p of players) {
+          if (p.id === myId || !p.alive) continue;
+          const same = p.team === me.team;
+          if (!same && now - (shotAt[p.id] || -1e9) > 2500) continue;
+          const q = P(p.x, p.z);
+          c.fillStyle = same ? '#4aa3ff' : '#ff4444';
+          c.beginPath(); c.arc(q[0], q[1], 4, 0, Math.PI * 2); c.fill();
+        }
+
+        if (bombState.planted) {
+          const bq = P(bombState.x, bombState.z);
+          c.fillStyle = '#ef4444';
+          c.beginPath(); c.arc(bq[0], bq[1], 5, 0, Math.PI * 2); c.fill();
+        }
+
+        c.fillStyle = '#fff';
+        c.beginPath(); c.moveTo(R, R - 7); c.lineTo(R - 5, R + 5); c.lineTo(R + 5, R + 5); c.closePath(); c.fill();
+      }
+      c.restore();
+    }
+
+    // ================= YEREL SİMÜLASYON & REKABETÇİ BOT AI =================
+    const SIM = { players: new Map(), nextId: 1, timer: null };
+    const BOTS = [
+      ['Kaan', 0, 'm4a4', 'a'],
+      ['Mert', 0, 'm4a4', 'mid'],
+      ['Efe', 0, 'ak47', 'b'],
+      ['Kerem', 0, 'awp', 'a'],
+      ['Deniz', 1, 'ak47', 'b'],
+      ['Arda', 1, 'ak47', 'b'],
+      ['Can', 1, 'ak47', 'a'],
+      ['Burak', 1, 'ssg08', 'b'],
+      ['Emre', 1, 'ak47', 'a']
+    ];
+
+    const LANES = {
+      pit: [[-8, 10], [-12, -2], [-4, -12], [12, -20], [24, -26]],
+      mid: [[0, 14], [2, -2], [6, -18], [22, -24]],
+      a: [[12, 16], [18, -8], [24, -26], [12.5, -27]],
+      b: [[-14, 16], [-20, -4], [-26, -24], [-18, -26]]
+    };
+
+    function rayBox(o, d, b) {
+      const [cx, cy, cz, sx, sy, sz] = b;
+      const mn = [cx - sx / 2, cy - sy / 2, cz - sz / 2];
+      const mx = [cx + sx / 2, cy + sy / 2, cz + sz / 2];
+      let tmin = -Infinity, tmax = Infinity;
+      for (let i = 0; i < 3; i++) {
+        if (Math.abs(d[i]) < 1e-9) {
+          if (o[i] < mn[i] || o[i] > mx[i]) return null;
+        } else {
+          let t1 = (mn[i] - o[i]) / d[i], t2 = (mx[i] - o[i]) / d[i];
+          if (t1 > t2) [t1, t2] = [t2, t1];
+          tmin = Math.max(tmin, t1); tmax = Math.min(tmax, t2);
+          if (tmin > tmax) return null;
+        }
+      }
+      if (tmax < 0) return null;
+      return tmin > 0 ? tmin : 0;
+    }
+
+    function raySphere(o, d, c, r) {
+      const oc = [o[0] - c[0], o[1] - c[1], o[2] - c[2]];
+      const b = oc[0] * d[0] + oc[1] * d[1] + oc[2] * d[2];
+      const cc = oc[0] * oc[0] + oc[1] * oc[1] + oc[2] * oc[2] - r * r;
+      const disc = b * b - cc;
+      if (disc < 0) return null;
+      const sq = Math.sqrt(disc);
+      let t = -b - sq; if (t < 0) t = -b + sq;
+      return t < 0 ? null : t;
+    }
+
+    function spawnPt(team) {
+      const l = DUST2_MAP.spawns[team] || DUST2_MAP.spawns[0];
+      const s = l[Math.floor(Math.random() * l.length)];
+      return { x: s[0] + rnd(-1.1, 1.1), y: 0, z: s[2] + rnd(-1.1, 1.1) };
+    }
+
+    function mkPlayer(name, team, bot, weapon = 'ak47', lane = 'mid') {
+      const sp = spawnPt(team);
+      const p = {
+        id: SIM.nextId++, name, team, bot, weapon, lane, stepIdx: 0,
+        x: sp.x, y: sp.y, z: sp.z, vy: 0, onGround: false,
+        yaw: 0, pitch: 0, strafeDir: Math.random() < 0.5 ? -1 : 1, strafeTimer: rnd(0.6, 1.4),
+        hp: 100, armor: 100, money: 2400, kills: 0, deaths: 0, alive: true,
+        lastShot: 0, cd: rnd(0.8, 1.8), wp: null, wpT: 0, tid: null, react: 0,
+        plantProgress: 0
+      };
+      SIM.players.set(p.id, p);
+      return p;
+    }
+
+    function simSend(id, obj) {
+      if (id === myId) handle(obj);
+    }
+
+    function simShoot(p, m) {
+      if (roundEnded || matchEnded) return;
+      const now = Date.now();
+      const w = WEAPONS[m.weapon] || WEAPONS[p.weapon] || WEAPONS.awp;
+      if (!p.alive || now - p.lastShot < w.cd) return;
+      p.lastShot = now;
+
+      const o = [num(m.ox), num(m.oy), num(m.oz)];
+      let d = [num(m.dx), num(m.dy), num(m.dz)];
+      const len = Math.hypot(d[0], d[1], d[2]);
+      if (len < 1e-6) return;
+      d = d.map(v => v / len);
+
+      let best = Infinity, hit = null;
+      for (const b of colliders) {
+        const t = rayBox(o, d, b);
+        if (t !== null && t < best) best = t;
+      }
+      const wallT = best;
+
+      for (const q of SIM.players.values()) {
+        if (q === p || !q.alive || q.team === p.team) continue;
+        for (const [cx, cy, cz, r, head] of [[q.x, q.y + 1.6, q.z, 0.29, true], [q.x, q.y + 0.92, q.z, 0.52, false]]) {
+          const t = raySphere(o, d, [cx, cy, cz], r);
+          if (t !== null && t < best && t < wallT - 0.05) { best = t; hit = { q, head }; }
+        }
+      }
+
+      handle({ t: 'shot', id: p.id, weapon: w.key, o, d, dist: isFinite(best) ? best : 320 });
+      if (hit) {
+        const dmg = hit.head ? w.dmgHead : w.dmgBody;
+        simDamage(hit.q, dmg, p, hit.head);
+      }
+    }
+
+    function simExplode(gx, gy, gz, owner) {
+      if (scene) {
+        const boom = new THREE.Mesh(
+          new THREE.SphereGeometry(4.2, 14, 12),
+          new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.78 })
+        );
+        boom.position.set(gx, gy + 0.5, gz);
+        scene.add(boom);
+        setTimeout(() => { if (scene) scene.remove(boom); }, 280);
+      }
+      sfxShot(0.98, false);
+      for (const q of SIM.players.values()) {
+        if (!q.alive || q.id === owner.id) continue;
+        const dist = Math.hypot(q.x - gx, q.y + 1 - gy, q.z - gz);
+        if (dist < 7.5) {
+          const dmg = Math.round((1 - dist / 7.5) * 95);
+          if (dmg > 0) simDamage(q, dmg, owner, false, true);
+        }
+      }
+    }
+
+    function simKnife(p, m) {
+      if (!p.alive || roundEnded || matchEnded) return;
+      const o = [num(m.ox), num(m.oy), num(m.oz)];
+      for (const q of SIM.players.values()) {
+        if (q === p || !q.alive || q.team === p.team) continue;
+        if (Math.hypot(q.x - o[0], q.z - o[2]) <= 2.65) {
+          simDamage(q, 100, p, false);
+          break;
+        }
+      }
+    }
+
+    function simDamage(q, dmg, by, head, skipElimCheck = false) {
+      if (!q.alive || roundEnded || matchEnded) return;
+      if (spawnGraceLeft > 0 && by && by.id !== undefined && by.team !== q.team) return;
+      const ab = head ? 0 : Math.min(q.armor, dmg * 0.45);
+      q.armor -= ab;
+      q.hp -= dmg - ab;
+      simSend(q.id, { t: 'hurt', hp: Math.max(0, Math.round(q.hp)), armor: Math.round(q.armor) });
+      if (by && by.id !== undefined) simSend(by.id, { t: 'hitmark', head });
+
+      if (q.hp <= 0) {
+        q.hp = 0;
+        q.alive = false;
+        q.deaths++;
+        if (by && typeof by.kills === 'number') by.kills++;
+        handle({
+          t: 'kill',
+          by: (by && by.name) || 'C4',
+          victim: q.name,
+          head,
+          byId: by ? by.id : -99,
+          vId: q.id,
+          byTeam: by ? by.team : 1,
+          vTeam: q.team
+        });
+        if (!skipElimCheck) checkEliminationRoundWin();
+      }
+    }
+
+    function los(a, b) {
+      if (isBlockedBySmoke(a, b)) return false;
+      let d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+      const L = Math.hypot(...d);
+      if (L < 0.01) return true;
+      d = d.map(v => v / L);
+      for (const bx of colliders) {
+        const t = rayBox(a, d, bx);
+        if (t !== null && t < L - 0.02) return false;
+      }
+      return true;
+    }
+
+    function segmentHitsBox(x1, z1, x2, z2, b, pad = RADIUS + 0.55) {
+      const [cx, , cz, sx, sy, sz] = b;
+      if (sy < STEP_UP_MAX + 0.2) return false;
+      const minX = cx - sx * 0.5 - pad;
+      const maxX = cx + sx * 0.5 + pad;
+      const minZ = cz - sz * 0.5 - pad;
+      const maxZ = cz + sz * 0.5 + pad;
+      let t0 = 0, t1 = 1;
+      const dx = x2 - x1, dz = z2 - z1;
+      const checks = [
+        [-dx, x1 - minX],
+        [dx, maxX - x1],
+        [-dz, z1 - minZ],
+        [dz, maxZ - z1]
+      ];
+      for (const [p, q] of checks) {
+        if (Math.abs(p) < 1e-8) {
+          if (q < 0) return false;
+        } else {
+          const r = q / p;
+          if (p < 0) {
+            if (r > t1) return false;
+            if (r > t0) t0 = r;
+          } else {
+            if (r < t0) return false;
+            if (r < t1) t1 = r;
+          }
+        }
+      }
+      return t0 <= t1;
+    }
+
+    function isPointInsideCollider(x, z, pad = RADIUS + 0.5) {
+      for (const b of colliders) {
+        const [cx, , cz, sx, sy, sz] = b;
+        if (sy < STEP_UP_MAX + 0.2) continue;
+        if (Math.abs(x - cx) < sx * 0.5 + pad && Math.abs(z - cz) < sz * 0.5 + pad) return true;
+      }
+      return false;
+    }
+
+    function findClearWaypoint(p, rawX, rawZ) {
+      let tx = clamp(rawX, -52, 52);
+      let tz = clamp(rawZ, -52, 52);
+      for (let k = 0; k < 8 && isPointInsideCollider(tx, tz, RADIUS + 0.75); k++) {
+        const ang = (k / 8) * Math.PI * 2 + rnd(-0.2, 0.2);
+        tx = clamp(rawX + Math.cos(ang) * 4.5, -52, 52);
+        tz = clamp(rawZ + Math.sin(ang) * 4.5, -52, 52);
+      }
+      const blocked = colliders.some(b => segmentHitsBox(p.x, p.z, tx, tz, b, RADIUS + 0.65));
+      if (!blocked) return [tx, tz];
+
+      // Try flanking waypoints around obstacles toward target
+      const baseAng = Math.atan2(tz - p.z, tx - p.x);
+      const candidates = [
+        [0, 6.5], [0.55, 7.5], [-0.55, 7.5],
+        [1.05, 8.5], [-1.05, 8.5], [1.55, 8.0], [-1.55, 8.0]
+      ];
+      for (const [dAng, dist] of candidates) {
+        const cx = clamp(p.x + Math.cos(baseAng + dAng) * dist, -52, 52);
+        const cz = clamp(p.z + Math.sin(baseAng + dAng) * dist, -52, 52);
+        if (!isPointInsideCollider(cx, cz, RADIUS + 0.65) &&
+            !colliders.some(b => segmentHitsBox(p.x, p.z, cx, cz, b, RADIUS + 0.55))) {
+          return [cx, cz];
+        }
+      }
+      return [tx, tz];
+    }
+
+    function pickWp(p) {
+      if (p.team === 1) {
+        if (!bombState.planted) {
+          const site = p.lane === 'a' ? BOMB_SITES[0] : BOMB_SITES[1];
+          return findClearWaypoint(p, site.x + rnd(-2.2, 2.2), site.z + rnd(-2.2, 2.2));
+        }
+        return findClearWaypoint(p, bombState.x + rnd(-4.5, 4.5), bombState.z + rnd(-4.5, 4.5));
+      }
+
+      if (p.team === 0) {
+        if (bombState.planted) {
+          return findClearWaypoint(p, bombState.x + rnd(-1.2, 1.2), bombState.z + rnd(-1.2, 1.2));
+        }
+        const focusSite = p.lane === 'a' ? BOMB_SITES[0] : BOMB_SITES[1];
+        return findClearWaypoint(p, focusSite.x + rnd(-2.4, 2.4), focusSite.z + rnd(-2.4, 2.4));
+      }
+
+      const pts = LANES[p.lane] || LANES.mid;
+      const pt = pts[p.stepIdx % pts.length];
+      p.stepIdx++;
+      return findClearWaypoint(p, pt[0] + rnd(-2.4, 2.4), pt[1] + rnd(-2.4, 2.4));
+    }
+
+    function botPlantOrDefuse(p, dt) {
+      if (!p.alive || roundEnded || matchEnded) return false;
+
+      if (!bombState.planted && p.team === 1) {
+        for (const site of BOMB_SITES) {
+          if (Math.hypot(p.x - site.x, p.z - site.z) <= site.r - 0.8) {
+            p.plantProgress += dt;
+            if (p.plantProgress >= PLANT_DURATION) {
+              p.plantProgress = 0;
+              bombState = {
+                planted: true,
+                site: site.id,
+                x: p.x,
+                y: p.y,
+                z: p.z,
+                fuseLeft: BOMB_FUSE_TIME,
+                planterId: p.id,
+                planterName: p.name,
+                defuseElapsed: 0
+              };
+              if (c4Mesh) {
+                c4Mesh.position.set(p.x, p.y, p.z);
+                c4Mesh.visible = true;
+              }
+              toggleCls('clock', 'armed', true);
+              addLine('feed', `<b style="color:#ffb020">${escapeHtml(p.name)} C4'Yİ ${site.id} BÖLGESİNE KURDU!</b>`, 5000);
+            }
+            return true;
+          }
+        }
+        p.plantProgress = 0;
+      } else {
+        p.plantProgress = 0;
+      }
+
+      if (bombState.planted && p.team === 0) {
+        const distBomb = Math.hypot(p.x - bombState.x, p.z - bombState.z);
+        if (distBomb <= 5.2) {
+          bombState.defuseElapsed += dt * 1.35;
+          const pct = Math.min(100, Math.floor((bombState.defuseElapsed / DEFUSE_DURATION) * 100));
+          showMsg(`${p.name} C4 ÇÖZÜYOR... %${pct}`);
+          setStyle('c4-label', 'C4 ÇÖZÜLÜYOR (' + p.name.toUpperCase() + ')... %' + pct);
+          setStyle('c4-fill', 'width', Math.min(100, (bombState.defuseElapsed / DEFUSE_DURATION) * 100) + '%');
+          toggleCls('c4-fill', 'defuse', true);
+          toggleCls('c4-box', 'on', true);
+          if (bombState.defuseElapsed >= DEFUSE_DURATION) {
+            toggleCls('c4-box', 'on', false);
+            showMsg('');
+            concludeCompetitiveRound(0, `${p.name} BOMBA ÇÖZDÜ`);
+          }
+          return true;
+        }
+      }
+
+      return false;
+    }
+
+    function botThink(p, dt) {
+      if (!p.alive || roundEnded || matchEnded) return;
+      p.cd -= dt;
+      p.strafeTimer -= dt;
+      if (p.strafeTimer <= 0) {
+        p.strafeDir *= -1;
+        p.strafeTimer = rnd(0.55, 1.35);
+      }
+
+      let tgt = null, bd = 110;
+      const eyePt = [p.x, p.y + 1.58, p.z];
+      for (const q of SIM.players.values()) {
+        if (!q.alive || q.team === p.team) continue;
+        const dd = Math.hypot(q.x - p.x, q.z - p.z);
+        const canSeeTorso = los(eyePt, [q.x, q.y + 1.1, q.z]);
+        const canSeeHead = los(eyePt, [q.x, q.y + 1.58, q.z]);
+        if (dd < bd && (canSeeTorso || canSeeHead)) {
+          tgt = q; bd = dd;
+        }
+      }
+
+      const ox = p.x, oz = p.z;
+      const wObj = WEAPONS[p.weapon] || WEAPONS.ak47;
+      p.stuckT = p.stuckT || 0;
+      p.unstuckYaw = p.unstuckYaw || 0;
+      p.unstuckTimer = p.unstuckTimer || 0;
+
+      if (p.unstuckTimer > 0) {
+        p.unstuckTimer -= dt;
+        const ux = -Math.sin(p.unstuckYaw), uz = -Math.cos(p.unstuckYaw);
+        p.x += ux * 5.6 * dt;
+        p.z += uz * 5.6 * dt;
+        physics(p, dt);
+        return;
+      }
+
+      if (tgt) {
+        p.plantProgress = 0;
+        if (p.tid !== tgt.id) {
+          p.tid = tgt.id;
+          p.react = rnd(0.32, 0.78);
+        }
+        const desiredYaw = Math.atan2(-(tgt.x - p.x), -(tgt.z - p.z));
+        p.yaw = lerpAngle(p.yaw, desiredYaw, dt * 10);
+        p.react -= dt;
+
+        const strafeSpd = wObj.auto ? 4.2 : 3.2;
+        const sx = Math.cos(p.yaw) * p.strafeDir;
+        const sz = -Math.sin(p.yaw) * p.strafeDir;
+        p.x += sx * strafeSpd * dt;
+        p.z += sz * strafeSpd * dt;
+        if (p.onGround && Math.random() < 0.015) {
+          p.vy = JUMP * 0.92;
+          p.onGround = false;
+        }
+        if (Math.hypot(p.x - ox, p.z - oz) < 0.004) p.strafeDir *= -1;
+
+        if (p.react <= 0 && p.cd <= 0) {
+          p.cd = wObj.auto ? rnd(0.22, 0.4) : rnd(1.4, 2.4);
+          const o = [p.x, p.y + 1.58, p.z];
+          const aimPt = [tgt.x, tgt.y + rnd(1.05, 1.55), tgt.z];
+          if (los(o, aimPt)) {
+            const err = (wObj.auto ? 0.32 : 0.2) + bd * 0.008;
+            simShoot(p, {
+              weapon: p.weapon,
+              ox: o[0], oy: o[1], oz: o[2],
+              dx: aimPt[0] - o[0] + rnd(-err, err),
+              dy: aimPt[1] - o[1] + rnd(-err, err),
+              dz: aimPt[2] - o[2] + rnd(-err, err)
+            });
+          }
+        }
+      } else {
+        p.tid = null;
+        if (botPlantOrDefuse(p, dt)) {
+          physics(p, dt);
+          return;
+        }
+        p.wpT -= dt;
+        if (!p.wp || p.wpT <= 0 || Math.hypot(p.wp[0] - p.x, p.wp[1] - p.z) < 2.2) {
+          p.wp = pickWp(p);
+          p.wpT = 3.2;
+        }
+        let dx = p.wp[0] - p.x, dz = p.wp[1] - p.z;
+        let L = Math.hypot(dx, dz) || 1;
+        let dirX = dx / L, dirZ = dz / L;
+
+        // Multi-angle whisker steering to slide smoothly around walls
+        const whiskerAngles = [0, 0.45, -0.45, 0.9, -0.9, 1.35, -1.35];
+        const baseMoveYaw = Math.atan2(-dirX, -dirZ);
+        let chosenDir = null;
+        for (const off of whiskerAngles) {
+          const tryYaw = baseMoveYaw + off;
+          const tx = -Math.sin(tryYaw);
+          const tz = -Math.cos(tryYaw);
+          const lookX = p.x + tx * 2.1;
+          const lookZ = p.z + tz * 2.1;
+          const hits = colliders.some(b => {
+            const [cx, , cz, sx, sy, sz] = b;
+            return sy > STEP_UP_MAX + 0.2 &&
+              Math.abs(lookX - cx) < sx * 0.5 + RADIUS + 0.55 &&
+              Math.abs(lookZ - cz) < sz * 0.5 + RADIUS + 0.55;
+          });
+          if (!hits) {
+            chosenDir = [tx, tz];
+            break;
+          }
+        }
+        if (chosenDir) {
+          dirX = chosenDir[0];
+          dirZ = chosenDir[1];
+        } else {
+          const backYaw = baseMoveYaw + Math.PI * 0.75 * p.strafeDir;
+          dirX = -Math.sin(backYaw);
+          dirZ = -Math.cos(backYaw);
+        }
+
+        const moveYaw = Math.atan2(-dirX, -dirZ);
+        p.yaw = lerpAngle(p.yaw, moveYaw, dt * 11);
+        p.x += dirX * 5.2 * dt;
+        p.z += dirZ * 5.2 * dt;
+        if (p.onGround && Math.random() < 0.008) {
+          p.vy = JUMP * 0.9;
+          p.onGround = false;
+        }
+        const movedDist = Math.hypot(p.x - ox, p.z - oz);
+        if (movedDist < 0.03) {
+          p.stuckT += dt;
+          if (p.stuckT > 0.22) {
+            p.stuckT = 0;
+            p.unstuckTimer = 0.65;
+            p.strafeDir *= -1;
+            const toWpYaw = Math.atan2(-(p.wp[0] - p.x), -(p.wp[1] - p.z));
+            p.unstuckYaw = toWpYaw + (p.strafeDir * rnd(1.05, 1.55));
+            p.wp = pickWp(p);
+            p.wpT = 3.0;
+          }
+        } else {
+          p.stuckT = Math.max(0, p.stuckT - dt * 3.0);
+        }
+      }
+
+      physics(p, dt);
+
+      if (Math.hypot(p.x - ox, p.z - oz) < 0.015 && p.onGround) {
+        p.stuckT += dt * 0.7;
+      }
+    }
+
+    function simStep() {
+      for (const p of SIM.players.values()) if (p.bot) botThink(p, 0.05);
+      handle({ t: 'snap', players: [...SIM.players.values()] });
+    }
+
+    function simRecv(m) {
+      if (!m || !m.t) return;
+      if (m.t === 'join') {
+        if (SIM.timer) clearInterval(SIM.timer);
+        SIM.players.clear();
+        SIM.nextId = 1;
+        const team = m.team === 1 ? 1 : 0;
+        const me0 = mkPlayer(String(m.name || 'Oyuncu').slice(0, 14), team, false, activeWeapon, 'pit');
+        // Always keep 4 CT bots and 4 TR bots alongside the human player -> strictly 5v5
+        const ctBots = [
+          ['Kaan', 'm4a4', 'a'],
+          ['Mert', 'm4a4', 'mid'],
+          ['Efe', 'ak47', 'b'],
+          ['Kerem', 'awp', 'a']
+        ];
+        const trBots = [
+          ['Deniz', 'ak47', 'b'],
+          ['Arda', 'ak47', 'b'],
+          ['Can', 'ak47', 'a'],
+          ['Burak', 'ssg08', 'b']
+        ];
+        if (team === 0) {
+          ctBots.pop(); // 3 CT bots + 1 human = 4 CT, add 1 TR bot = 5 TR
+          trBots.push(['Emre', 'ak47', 'a']);
+        } else {
+          trBots.pop(); // 3 TR bots + 1 human = 4 TR, add 1 CT bot = 5 CT
+          ctBots.push(['Emre', 'm4a4', 'mid']);
+        }
+        for (const [n, w, ln] of ctBots) mkPlayer(n, 0, true, w, ln);
+        for (const [n, w, ln] of trBots) mkPlayer(n, 1, true, w, ln);
+        handle({ t: 'welcome', id: me0.id, map: DUST2_MAP, players: [...SIM.players.values()] });
+        handle({ t: 'join', name: me0.name, team });
+        SIM.timer = setInterval(simStep, 50);
+        return;
+      }
+      const p = [...SIM.players.values()].find(q => !q.bot);
+      if (!p) return;
+      if (m.t === 'st' && p.alive) {
+        p.x = num(m.x);
+        p.y = Math.max(0, num(m.y));
+        p.z = num(m.z);
+        p.yaw = num(m.yaw);
+        p.pitch = num(m.pitch);
+      } else if (m.t === 'shoot') {
+        if (m.weapon) p.weapon = m.weapon;
+        simShoot(p, m);
+      } else if (m.t === 'knife') {
+        simKnife(p, m);
+      } else if (m.t === 'grenade') {
+        if (m.gType === 'smokegrenade') spawnSmokeCloud(num(m.x), num(m.y), num(m.z));
+        else simExplode(num(m.x), num(m.y), num(m.z), p);
+      }
+    }
+
+    // ================= BAĞLANTI & MESAJ YÖNETİMİ =================
+    function connect() {
+      const nameInput = $('name');
+      const name = (nameInput ? nameInput.value.trim() : '') || 'Oyuncu';
+      const unlockChk = $('all-unlocked');
+      allUnlockedAtStart = unlockChk ? Boolean(unlockChk.checked) : true;
+      me.money = allUnlockedAtStart ? 16000 : 1200;
+      heCount = allUnlockedAtStart ? 2 : 1;
+      smokeCount = allUnlockedAtStart ? 2 : 0;
+      if (allUnlockedAtStart) {
+        ownedWeapons = new Set(Object.keys(WEAPONS));
+      } else {
+        ownedWeapons = new Set(chosenTeam === 0 ? ['m4a4', 'usps', 'knife'] : ['ak47', 'glock18', 'knife']);
+      }
+
+      ws = {
+        readyState: 1,
+        send: str => {
+          try { simRecv(JSON.parse(str)); } catch (err) { setText('status', 'Simülasyon hatası: ' + err.message); }
+        }
+      };
+      ws.send(JSON.stringify({ t: 'join', name, team: chosenTeam }));
+    }
+
+    function handle(m) {
+      if (!m || !m.t) return;
+      if (m.t === 'welcome') {
+        myId = m.id;
+        ctRounds = 0;
+        trRounds = 0;
+        roundNumber = 1;
+        roundEnded = false;
+        matchEnded = false;
+        const mine = (m.players || []).find(p => p.id === myId) || { x: -8, y: 0, z: 10, team: chosenTeam };
+        for (const k of Object.keys(WEAPONS)) {
+          if (WEAPONS[k].mag > 0) {
+            ammoState[k] = { ammo: WEAPONS[k].mag, reserve: WEAPONS[k].reserve };
+          }
+        }
+        const initialYaw = Math.atan2(-mine.x, -mine.z);
+        Object.assign(me, {
+          x: mine.x, y: mine.y, z: mine.z, team: mine.team,
+          vy: 0, hp: 100, armor: 100, alive: true,
+          reloadTimer: 0, yaw: initialYaw, pitch: 0.08
+        });
+        const startGun = allUnlockedAtStart ? 'awp' : (mine.team === 1 ? 'ak47' : 'm4a4');
+        loadout[1] = startGun;
+        selectWeaponByKey(startGun);
+        scoped = 0;
+        updateScope();
+        onSnap(m.players);
+        joined = true;
+        joinT = performance.now();
+        roundTimer = ROUND_DURATION;
+        const menuEl = $('menu');
+        if (menuEl) {
+          menuEl.style.setProperty('display', 'none', 'important');
+        }
+        const hudEl = $('hud');
+        if (hudEl) {
+          hudEl.style.setProperty('display', 'block', 'important');
+        }
+        if (isTouch) setStyle('touch', 'display', 'block');
+        setTimeout(() => setStyle('band', 'opacity', 0), 6500);
+      } else if (m.t === 'snap') {
+        onSnap(m.players);
+      } else if (m.t === 'join') {
+        addLine('joinlog', `<span style="color:${TEAM[m.team].c}">${escapeHtml(m.name)} Vadi Arenası maçına katıldı!</span>`, 5000);
+      } else if (m.t === 'shot') {
+        shotAt[m.id] = performance.now();
+        if (m.id !== myId) {
+          const w = WEAPONS[m.weapon];
+          const isAuto = Boolean(w && w.auto);
+          tracer(m.o, m.d, m.dist, isAuto ? 0xfbbf24 : 0xfde047);
+          sfxShot(clamp(1 - Math.hypot(m.o[0] - me.x, m.o[2] - me.z) / 90, 0, 1) * (isAuto ? 0.45 : 0.65), isAuto);
+        }
+      } else if (m.t === 'hurt') {
+        me.hp = m.hp;
+        me.armor = m.armor;
+        toggleCls('vig', 'on', true);
+        setTimeout(() => toggleCls('vig', 'on', false), 200);
+        if (m.hp <= 0) {
+          me.alive = false;
+          fireHeld = false;
+          scoped = 0;
+          updateScope();
+          cycleSpectateTarget(1);
+          showMsg('Öldün! İzleme modundasın — yeni turda yeniden doğacaksın.');
+        }
+      } else if (m.t === 'hitmark') {
+        flashHit(m.head);
+      } else if (m.t === 'kill') {
+        addLine('feed', `<b style="color:${TEAM[m.byTeam].c}">${escapeHtml(m.by)}</b> ⌖ <span style="color:${TEAM[m.vTeam].c}">${escapeHtml(m.victim)}</span>${m.head ? ' <span style="color:#fbbf24">[KAFA]</span>' : ''}`, 4500);
+        if (m.byId === myId) {
+          me.money = Math.min(16000, me.money + 300);
+          toggleCls('plus', 'on', true);
+          setTimeout(() => toggleCls('plus', 'on', false), 140);
+        }
+      }
+    }
+
+    // ================= KLAVYE, FARE & DOKUNMATİK GİRDİLER =================
+    const canvasEl = () => renderer && renderer.domElement;
+
+    function tryLockPointer() {
+      if (buyMenuOpen || matchEnded || isTouch) return;
+      const c = canvasEl();
+      if (!c) return;
+      try {
+        if (document.pointerLockElement !== c && c.requestPointerLock) {
+          const req = c.requestPointerLock();
+          if (req && typeof req.catch === 'function') req.catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    document.addEventListener('keydown', e => {
+      keys[e.code] = true;
+      if (!joined) return;
+      if (e.code === 'KeyB') { e.preventDefault(); toggleBuyMenu(); return; }
+      if (e.code === 'Escape' && buyMenuOpen) { toggleBuyMenu(false); return; }
+      if (buyMenuOpen) return;
+      if (e.code === 'Digit1') selectSlot(1);
+      if (e.code === 'Digit2') selectSlot(2);
+      if (e.code === 'Digit3') selectSlot(3);
+      if (e.code === 'Digit4') selectSlot(4);
+      if (e.code === 'KeyG') throwGrenade('hegrenade');
+      if (e.code === 'KeyF') throwGrenade('smokegrenade');
+      if (e.code === 'KeyM') {
+        radarPlanMode = !radarPlanMode;
+        toggleCls('radar', 'plan', radarPlanMode);
+      }
+      if (!me.alive && !roundEnded && !matchEnded) {
+        if (e.code === 'Space' || e.code === 'KeyN' || e.code === 'ArrowRight') cycleSpectateTarget(1);
+        if (e.code === 'ArrowLeft') cycleSpectateTarget(-1);
+      }
+      if (e.code === 'KeyR') reload();
+      if (e.code === 'Tab') { e.preventDefault(); setStyle('board', 'display', 'block'); }
+    });
+
+    document.addEventListener('keyup', e => {
+      keys[e.code] = false;
+      if (e.code === 'Tab') setStyle('board', 'display', 'none');
+    });
+
+    document.addEventListener('wheel', e => {
+      if (!joined || buyMenuOpen) return;
+      const slots = [1, 2, 3, 4];
+      const curSlot = (WEAPONS[activeWeapon] && WEAPONS[activeWeapon].slot) || 1;
+      const idx = slots.indexOf(curSlot);
+      const nextIdx = e.deltaY > 0 ? (idx + 1) % slots.length : (idx - 1 + slots.length) % slots.length;
+      selectSlot(slots[nextIdx]);
+    }, { passive: true });
+
+    document.addEventListener('contextmenu', e => e.preventDefault());
+
+    document.addEventListener('mousedown', e => {
+      if (!joined || isTouch || buyMenuOpen || matchEnded) return;
+      if (e.target && e.target.closest && (e.target.closest('#buy-menu') || e.target.closest('#buy-hud-btn') || e.target.closest('#radar') || e.target.closest('#wl') || e.target.closest('#match-end'))) return;
+      ensureAudio();
+      const c = canvasEl();
+      const locked = c && document.pointerLockElement === c;
+      if (!locked) {
+        tryLockPointer();
+        if (e.button === 0) {
+          dragLook = { x: e.clientX, y: e.clientY };
+          fireHeld = true;
+          fire();
+        }
+        return;
+      }
+      if (!me.alive && !roundEnded && !matchEnded) {
+        if (e.button === 0) cycleSpectateTarget(1);
+        else if (e.button === 2) cycleSpectateTarget(-1);
+        return;
+      }
+      if (e.button === 0) { fireHeld = true; fire(); }
+      if (e.button === 2) { cycleScope(); }
+    });
+
+    document.addEventListener('mousemove', e => {
+      if (!joined || isTouch || buyMenuOpen) return;
+      const c = canvasEl();
+      const locked = c && document.pointerLockElement === c;
+      const s = SENS[scoped] || SENS[0];
+
+      if (locked) {
+        me.yaw -= num(e.movementX) * s;
+        me.pitch = clamp(me.pitch - num(e.movementY) * s, -1.5, 1.5);
+      } else if (dragLook) {
+        const dx = e.clientX - dragLook.x;
+        const dy = e.clientY - dragLook.y;
+        me.yaw -= dx * s * 1.45;
+        me.pitch = clamp(me.pitch - dy * s * 1.45, -1.5, 1.5);
+        dragLook.x = e.clientX;
+        dragLook.y = e.clientY;
+      }
+    });
+
+    document.addEventListener('mouseup', e => {
+      if (e.button === 0) {
+        fireHeld = false;
+        dragLook = null;
+      }
+    });
+
+    addEventListener('touchstart', e => {
+      if (!joined) return;
+      ensureAudio();
+      for (const t of e.changedTouches) {
+        if (t.target && t.target.closest && t.target.closest('.tbtn')) continue;
+        if (t.clientX < innerWidth / 2 && !mv) mv = { id: t.identifier, x0: t.clientX, y0: t.clientY, x: 0, y: 0 };
+        else if (!lk) lk = { id: t.identifier, x: t.clientX, y: t.clientY };
+      }
+    }, { passive: false });
+
+    addEventListener('touchmove', e => {
+      if (!joined) return;
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        if (mv && t.identifier === mv.id) {
+          mv.x = clamp((t.clientX - mv.x0) / 50, -1, 1);
+          mv.y = clamp((t.clientY - mv.y0) / 50, -1, 1);
+        } else if (lk && t.identifier === lk.id) {
+          const s = ((SENS[scoped] || SENS[0]) / 0.0022) * 0.0035;
+          me.yaw -= (t.clientX - lk.x) * s;
+          me.pitch = clamp(me.pitch - (t.clientY - lk.y) * s, -1.5, 1.5);
+          lk.x = t.clientX; lk.y = t.clientY;
+        }
+      }
+    }, { passive: false });
+
+    addEventListener('touchend', e => {
+      for (const t of e.changedTouches) {
+        if (mv && t.identifier === mv.id) mv = null;
+        if (lk && t.identifier === lk.id) lk = null;
+      }
+    });
+
+    function bindBtn(id, down, up) {
+      const el = $(id);
+      if (!el) return;
+      el.addEventListener('touchstart', e => { e.stopPropagation(); e.preventDefault(); ensureAudio(); if (down) down(); }, { passive: false });
+      if (up) el.addEventListener('touchend', e => { e.stopPropagation(); up(); });
+    }
+
+    // ================= ANA OYUN DÖNGÜSÜ =================
+    function loop(now) {
+      requestAnimationFrame(loop);
+      try {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+        lastFrameTime = now;
+
+        if (!joined) {
+          if (renderer && scene && camera) renderer.render(scene, camera);
+          return;
+        }
+
+        if (me.alive) updateLocal(dt);
+        updateBombSystem(dt);
+
+        for (let i = activeGrenades.length - 1; i >= 0; i--) {
+          const gr = activeGrenades[i];
+          gr.fuse -= dt;
+          gr.vy -= GRAV * dt;
+          gr.mesh.position.x += gr.vx * dt;
+          gr.mesh.position.y += gr.vy * dt;
+          gr.mesh.position.z += gr.vz * dt;
+          if (gr.mesh.position.y <= 0.11) {
+            gr.mesh.position.y = 0.11;
+            gr.vy = Math.abs(gr.vy) * 0.45;
+            gr.vx *= 0.65;
+            gr.vz *= 0.65;
+          }
+          if (gr.fuse <= 0) {
+            const pos = gr.mesh.position;
+            if (ws && ws.readyState === 1) {
+              ws.send(JSON.stringify({ t: 'grenade', gType: gr.type, x: pos.x, y: pos.y, z: pos.z }));
+            }
+            if (scene) scene.remove(gr.mesh);
+            activeGrenades.splice(i, 1);
+          }
+        }
+
+        let smokeOp = 0;
+        for (const sm of activeSmokes) {
+          const d = Math.hypot(me.x - sm.x, me.y + EYE - (sm.y + 1.1), me.z - sm.z);
+          if (d < sm.radius * 0.9) {
+            smokeOp = Math.max(smokeOp, clamp(1 - d / (sm.radius * 0.9), 0, 0.94));
+          }
+        }
+        setStyle('smoke-screen', 'opacity', smokeOp);
+
+        if (me.reloadTimer > 0) {
+          me.reloadTimer -= dt;
+          if (me.reloadTimer <= 0) {
+            me.reloadTimer = 0;
+            const w = WEAPONS[activeWeapon];
+            const st = ammoState[activeWeapon];
+            if (w && st && w.mag > 0) {
+              const take = Math.min(w.mag - st.ammo, st.reserve);
+              st.ammo += take;
+              st.reserve -= take;
+            }
+            updateAmmoHud();
+            if (me.alive && !roundEnded) showMsg('');
+          }
+        }
+
+        const wCfg = WEAPONS[activeWeapon] || WEAPONS.awp;
+        if (fireHeld && me.alive && !buyMenuOpen && !actionProgress.active && !roundEnded && !matchEnded && wCfg.auto) {
+          fire();
+        }
+
+        if (ws && ws.readyState === 1 && now - me.sendT > 50) {
+          me.sendT = now;
+          ws.send(JSON.stringify({ t: 'st', x: me.x, y: me.y, z: me.z, yaw: me.yaw, pitch: me.pitch }));
+        }
+
+        for (const r of remotes.values()) {
+          const ox = r.g.position.x, oz = r.g.position.z;
+          r.g.position.x += (r.tx - ox) * 0.32;
+          r.g.position.y += (r.ty - r.g.position.y) * 0.32;
+          r.g.position.z += (r.tz - oz) * 0.32;
+          r.g.rotation.y = lerpAngle(r.g.rotation.y, r.tyaw, 0.35);
+
+          const vx = (r.g.position.x - ox) / dt;
+          const vz = (r.g.position.z - oz) / dt;
+          const sp = Math.hypot(vx, vz);
+          r.phase += sp * dt * 2.4;
+          const amp = Math.min(1, sp / 4.5) * 0.85;
+          r.legs[0].rotation.x = Math.sin(r.phase) * amp;
+          r.legs[1].rotation.x = -Math.sin(r.phase) * amp;
+
+          if (r.torso) {
+            const sideSpd = vx * Math.cos(r.g.rotation.y) - vz * Math.sin(r.g.rotation.y);
+            const targetLean = clamp(-sideSpd * 0.035, -0.18, 0.18);
+            r.lean += (targetLean - r.lean) * 0.25;
+            r.torso.rotation.z = r.lean;
+          }
+        }
+
+        const targetFov = (wCfg.canScope ? FOVS[scoped] : 60) || 60;
+        fovNow += (targetFov - fovNow) * 0.25;
+        if (Math.abs(camera.fov - fovNow) > 0.05) {
+          camera.fov = fovNow;
+          camera.updateProjectionMatrix();
+        }
+
+        recoilKick *= Math.pow(0.04, dt);
+        if (gunGroup) {
+          gunGroup.position.set(0.28, -0.24 + recoilKick * 0.22, -0.52 + recoilKick);
+          gunGroup.rotation.x = recoilKick * 1.4;
+        }
+
+        if (me.alive || roundEnded || matchEnded) {
+          if (gunGroup && !scoped) gunGroup.visible = true;
+          camera.position.set(me.x, me.y + EYE, me.z);
+          camera.rotation.set(me.pitch, me.yaw, 0, 'YXZ');
+        } else {
+          updateSpectatorCamera(dt);
+        }
+        if (sky) sky.position.copy(camera.position);
+
+        const hp = Math.max(0, Math.round(me.hp));
+        const ar = Math.max(0, Math.round(me.armor));
+        setText('hp', hp); setStyle('hpb', 'width', hp + '%');
+        setText('ar', ar); setStyle('arb', 'width', ar + '%');
+        setText('mn', me.money);
+
+        if (!bombState.planted) {
+          if (!roundEnded && !matchEnded) {
+            if (spawnGraceLeft > 0) spawnGraceLeft = Math.max(0, spawnGraceLeft - dt);
+            roundTimer = Math.max(0, roundTimer - dt);
+            if (roundTimer <= 0) {
+              concludeCompetitiveRound(0, 'SÜRE DOLDU');
+            }
+          }
+          const sec = Math.ceil(roundTimer);
+          setText('clock', Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'));
+        } else {
+          const sec = Math.ceil(bombState.fuseLeft);
+          setText('clock', 'C4 ' + String(sec).padStart(2, '0') + 's');
+        }
+
+        drawRadar(now);
+        if (renderer && scene && camera) renderer.render(scene, camera);
+      } catch (err) {
+        setText('status', 'Döngü hatası: ' + err.message);
+      }
+    }
+
+    // ================= BAŞLATMA =================
+    function boot() {
+      if (loopStarted) return;
+      loopStarted = true;
+      init3D();
+      renderWeaponList();
+      updateAmmoHud();
+      requestAnimationFrame(loop);
+
+      const pickCt = $('pick-ct');
+      const pickTr = $('pick-tr');
+      if (pickCt) {
+        pickCt.addEventListener('click', () => {
+          chosenTeam = 0;
+          pickCt.classList.add('active');
+          if (pickTr) pickTr.classList.remove('active');
+        });
+      }
+      if (pickTr) {
+        pickTr.addEventListener('click', () => {
+          chosenTeam = 1;
+          pickTr.classList.add('active');
+          if (pickCt) pickCt.classList.remove('active');
+        });
+      }
+
+      const fileBtn = $('gltf-file-btn');
+      const fileInput = $('gltf-input');
+      if (fileBtn && fileInput) {
+        fileBtn.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', () => {
+          const f = fileInput.files && fileInput.files[0];
+          if (!f) return;
+          if (gltfUrl && gltfUrl.startsWith('blob:')) URL.revokeObjectURL(gltfUrl);
+          gltfUrl = URL.createObjectURL(f);
+          setText('gltf-label', f.name);
+          injectGltfMap(gltfUrl, f.name);
+        });
+      }
+
+      const buyHudBtn = $('buy-hud-btn');
+      if (buyHudBtn) buyHudBtn.addEventListener('click', () => toggleBuyMenu());
+
+      const buyCloseBtn = $('buy-close');
+      if (buyCloseBtn) buyCloseBtn.addEventListener('click', () => toggleBuyMenu(false));
+
+      const restartBtn = $('restart-match-btn');
+      if (restartBtn) {
+        restartBtn.addEventListener('click', () => {
+          startCompetitiveRound(1, true);
+          tryLockPointer();
+        });
+      }
+
+      const radarEl = $('radar');
+      if (radarEl) {
+        radarEl.addEventListener('click', () => {
+          radarPlanMode = !radarPlanMode;
+          radarEl.classList.toggle('plan', radarPlanMode);
+        });
+      }
+
+      bindBtn('t-fire', () => { fireHeld = true; fire(); }, () => { fireHeld = false; });
+      bindBtn('t-scope', cycleScope);
+      bindBtn('t-reload', reload);
+      bindBtn('t-jump', () => { jumpHeld = true; }, () => { jumpHeld = false; });
+      bindBtn('t-swap', () => {
+        const slots = [1, 2, 3, 4];
+        const curSlot = (WEAPONS[activeWeapon] && WEAPONS[activeWeapon].slot) || 1;
+        selectSlot(slots[(slots.indexOf(curSlot) + 1) % slots.length]);
+      });
+
+      const playBtn = $('play');
+      if (playBtn) {
+        playBtn.addEventListener('click', () => {
+          setText('status', '');
+          ensureAudio();
+          connect();
+          tryLockPointer();
+        });
+      }
+
+      const nameInput = $('name');
+      if (nameInput) {
+        nameInput.addEventListener('keydown', e => {
+          if (e.key === 'Enter') {
+            const b = $('play');
+            if (b) b.click();
+          }
+        });
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', boot);
+    } else {
+      boot();
+    }
+  </script>
+</body>
+</html>
